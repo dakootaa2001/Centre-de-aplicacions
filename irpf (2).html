@@ -1,0 +1,348 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulador IRPF</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5fa,#0c1018);--card:light-dark(#fff,#161c28);--fg:light-dark(#122033,#e8edf6);--mut:light-dark(#62718a,#93a1b8);--line:light-dark(#dde4ef,#263044);--acc:#0b7a75;--ok:#12a150;--bad:#d83a3a;--warn:#c27800;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.top h1{margin:0;font-size:22px;flex:1}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--mut)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px}
+button.p{background:var(--acc);border-color:transparent;color:#fff}button.d{color:var(--bad)}
+#steps{display:flex;gap:6px;overflow:auto}#steps button{flex:1;white-space:nowrap;font-size:13px}#steps button.on{background:var(--fg);color:var(--bg)}
+.bar{height:5px;background:var(--line);border-radius:9px;margin:10px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:17px}.hint{color:var(--mut);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut)}label.c{display:flex;align-items:center;gap:8px}
+input:not([type=checkbox]),select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}
+textarea{font:12px ui-monospace,monospace;min-height:90px}
+.pg{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;margin-top:8px}
+.nav{display:flex;justify-content:space-between;margin-top:6px}
+.res{text-align:center;padding:22px 16px}.res .big{font-size:40px;font-weight:800;letter-spacing:-.02em}.res .lab{font-size:13px;font-weight:700;letter-spacing:.1em}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.kpi{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left}.kpi b{display:block;font-size:17px}.kpi span{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.alert{border-left:4px solid var(--warn);background:light-dark(#fff7e6,#2a2210);padding:8px 12px;border-radius:8px;margin:6px 0;font-size:13px}.alert.e{border-color:var(--bad);background:light-dark(#fdecec,#2a1414)}
+.bars div.r{display:grid;grid-template-columns:130px 1fr 100px;gap:8px;align-items:center;margin:6px 0;font-size:13px}.bars i{display:block;height:14px;border-radius:7px;background:var(--acc);transition:width .4s}
+.sec[hidden]{display:none}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.three div{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px}
+.pr{display:none}
+.lf{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;font-size:12.5px;color:var(--mut);margin:20px 0 8px;text-align:center}.lf button{border:0;background:none;padding:0;text-decoration:underline;color:var(--mut)}
+dialog{max-width:680px;width:calc(100% - 24px);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);padding:18px}dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 6px;font-size:18px}dialog h3{margin:14px 0 2px;font-size:14px}dialog p{margin:6px 0;font-size:13.5px}dialog .acc{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--fg)}
+@media(max-width:560px){.pg{grid-template-columns:1fr 1fr}.bars div.r{grid-template-columns:90px 1fr 80px}.res .big{font-size:32px}}
+@media print{.noprint{display:none!important}body{background:#fff;color:#000}.pr{display:block}.card{break-inside:avoid;border-color:#bbb}.sec{display:none!important}#s4{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top noprint"><h1>Simulador de IRPF</h1><span class="badge" id="bEj"></span><button id="bTheme">◐ Tema</button></div>
+  <div id="steps" class="noprint"></div><div class="bar noprint"><i id="prog"></i></div>
+  <div class="alert noprint"><b>Herramienta de simulación.</b> No sustituye a Renta WEB, no presenta nada ante la Agencia Tributaria y no es asesoramiento fiscal. El contribuyente es el único responsable de su declaración.</div>
+  <div id="mini" class="card res noprint" style="padding:10px"></div>
+  <section class="sec" id="s1"></section><section class="sec" id="s2" hidden></section><section class="sec" id="s3" hidden></section><section class="sec" id="s4" hidden></section><section class="sec" id="s5" hidden></section>
+  <footer class="lf noprint"><span id="lf-t"></span><button type="button" data-l="aviso">Aviso legal</button><button type="button" data-l="priv">Política de privacidad</button><button type="button" data-l="cond">Condiciones de uso</button></footer>
+</div>
+<dialog id="dlg"></dialog>
+
+<!-- ============ MOTOR FISCAL (independiente de la interfaz) ============ -->
+<script>
+const IRPF = (() => {
+'use strict';
+/* Para añadir un ejercicio nuevo (p. ej. 2027): copia un bloque de RULES, ajusta escalas, mínimos y reglas
+   con los datos del Manual práctico de Renta de la AEAT de ese año y márcalos como verificados. */
+const SRC = 'AEAT · Manual práctico de Renta (sede.agenciatributaria.gob.es) / Ley 35/2006 (BOE)';
+const ESCALAS = {
+  estatal: [[0, .095], [12450, .12], [20200, .15], [35200, .185], [60000, .225], [300000, .245]],
+  autSup:  [[0, .095], [12450, .12], [20200, .15], [35200, .185], [60000, .225], [300000, .225]],
+  ahorro:  [[0, .095], [6000, .105], [50000, .115], [200000, .135], [300000, .15]],
+  autCCAA: { 'Cataluña': [[0, .095], [12500, .125], [22000, .16], [33000, .19], [53000, .215], [90000, .235], [120000, .245], [175000, .255]] }
+};
+const MINIMOS = { personal: 5550, e65: 1150, e75: 1400, desc: [2400, 2700, 4000, 4500], menor3: 2800 };
+const SMI2026 = { max: 590.89, pleno: 17094, fin: 20048.45, pend: .2, otras: 6500 };
+const reglas = y => {
+  const nuevo = y >= 2026, trasl = nuevo ? ' · trasladada de 2025: no se conoce cambio, pendiente del Manual oficial de ' + y : '';
+  const R = [
+    { id: 'escala-general', txt: 'Escala general estatal: 9,5 % a 24,5 % (tramos 12.450 / 20.200 / 35.200 / 60.000 / 300.000 €)', fuente: SRC + ' · art. 63', vig: '2021 en adelante', ok: true },
+    { id: 'escala-aut', txt: 'Escala autonómica: se usa la escala supletoria (9,5 % a 22,5 %). Cada comunidad aprueba la suya', fuente: SRC + ' · Ley 22/2009', vig: String(y), ok: false },
+    { id: 'escala-aut-cat', txt: 'Escala autonómica de Cataluña: 8 tramos, del 9,5 % al 25,5 % (12.500 / 22.000 / 33.000 / 53.000 / 90.000 / 120.000 / 175.000 €)', fuente: 'Decret-llei 5/2025 (DOGC). Contrastada solo en una fuente secundaria: confírmala en la Agència Tributària de Catalunya', vig: 'desde 2025, sin cambios en 2026', ok: false, prov: true },
+    { id: 'escala-ahorro', txt: 'Escala del ahorro (estatal + autonómica): 19 / 21 / 23 / 27 / 30 % (6.000 / 50.000 / 200.000 / 300.000 €)', fuente: SRC + ' · arts. 66 y 76', vig: 'desde 2025 (30 % desde 2025)', ok: true },
+    { id: 'gastos-2000', txt: 'Otros gastos deducibles del trabajo: 2.000 €', fuente: SRC + ' · art. 19.2' + trasl, vig: String(y), ok: !nuevo, prov: nuevo },
+    { id: 'red-trabajo', txt: 'Reducción por rendimientos del trabajo: 7.302 € hasta 14.852 €; decrece hasta 19.747,50 €; solo si otras rentas ≤ 6.500 €', fuente: SRC + ' · art. 20 (Manual Renta 2025, confirmado)' + trasl, vig: '2024 en adelante', ok: !nuevo, prov: nuevo },
+    { id: 'plan-pensiones', txt: 'Reducción por plan de pensiones individual: máx. 1.500 € y 30 % de rendimientos netos de trabajo y actividades', fuente: SRC + ' · Cuadro resumen reducciones (Manual Renta 2025, confirmado)' + trasl, vig: String(y), ok: !nuevo, prov: nuevo },
+    { id: 'minimo-personal', txt: 'Mínimo personal: 5.550 €', fuente: 'Ley 35/2006 art. 57', vig: String(y), ok: true },
+    { id: 'minimo-edad', txt: 'Mínimo por edad: +1.150 € (>65) y +1.400 € más (>75)', fuente: 'Ley 35/2006 art. 57 (texto contrastado en fuente secundaria)', vig: String(y), ok: true },
+    { id: 'minimo-desc', txt: 'Mínimo por descendientes: 2.400 / 2.700 / 4.000 / 4.500 € y +2.800 € si <3 años', fuente: 'Ley 35/2006 art. 58, redacción de la Ley 26/2014 (texto contrastado en fuente secundaria)', vig: String(y), ok: true },
+    { id: 'comp-ahorro', txt: 'Compensación de pérdidas del ahorro: hasta el 25 % del saldo positivo de rendimientos de capital', fuente: 'Ley 35/2006 art. 49', vig: String(y), ok: true }
+  ];
+  if (y >= 2026) R.push({ id: 'smi', txt: 'Deducción por SMI: hasta 590,89 € si los rendimientos íntegros del trabajo son ≤ 17.094 €; baja 0,20 € por cada euro de más y desaparece en 20.048,45 €; solo si otras rentas ≤ 6.500 €. Tope aplicado de forma aproximada: la cuota que corresponde a los rendimientos del trabajo', fuente: 'RDL 5/2026 (disp. adic. 61.ª Ley 35/2006). Contrastada en fuentes secundarias: confírmala en el BOE', vig: '2026', ok: false, prov: true });
+  return R;
+};
+const RULES = {
+  2025: Object.assign({ etiqueta: 'Renta 2025 (campaña abril–junio 2026)', territorio: 'Territorio común', minimos: MINIMOS, smi: null }, ESCALAS, { reglas: reglas(2025) }),
+  2026: Object.assign({ etiqueta: 'Renta 2026 (campaña abril–junio 2027)', territorio: 'Territorio común', minimos: MINIMOS, smi: SMI2026 }, ESCALAS, { reglas: reglas(2026) })
+};
+const esc = (x, t) => { let c = 0; for (let i = 0; i < t.length; i++) { const lo = t[i][0], hi = i + 1 < t.length ? t[i + 1][0] : Infinity; if (x > lo) c += (Math.min(x, hi) - lo) * t[i][1]; } return c; };
+const marg = (x, t) => { let r = t[0][1]; t.forEach(([lo, p]) => { if (x > lo) r = p; }); return r; };
+const n = v => Math.max(0, +v || 0);
+const parseScale = txt => { try { const t = String(txt || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [a, b] = l.split(';'); return [+a.replace(',', '.'), +b.replace(',', '.') / 100]; }); if (t.length < 2 || t[0][0] !== 0 || t.some((r, i) => isNaN(r[0]) || isNaN(r[1]) || r[1] < 0 || r[1] > .5 || (i && r[0] <= t[i - 1][0]))) return null; return t; } catch (e) { return null; } };
+const FORAL = /foral|Ceuta/;
+function calc(D, ejArg) {
+  let ej = +(ejArg || D.ejercicio) || 2026; if (!RULES[ej]) ej = 2026;
+  const R = RULES[ej], M = R.minimos, W = [], E = [], used = new Set(['escala-general', 'escala-ahorro', 'comp-ahorro']);
+  if (ej >= 2026) W.push('Ejercicio ' + ej + ': el Manual oficial de la AEAT para esta renta se publicará en ' + (ej + 1) + ' y las comunidades aún pueden modificar sus escalas y deducciones. Las reglas «Provisional» se han trasladado del ejercicio anterior o proceden de fuentes secundarias.');
+  if (FORAL.test(D.ccaa || '')) E.push('Este territorio tiene normativa propia (foral o especial) y no está soportado: el resultado no es válido.');
+  const pag = D.pagadores || [], bruto = pag.reduce((s, p) => s + n(p.bruto), 0), ret = pag.reduce((s, p) => s + n(p.ret), 0);
+  const ss = n(D.ss), sind = n(D.sind);
+  const gOtros = bruto > 0 ? Math.min(2000, Math.max(0, bruto - ss)) : 0; if (gOtros) used.add('gastos-2000');
+  const rnt = Math.max(0, bruto - ss - gOtros - sind);
+  const actIng = n(D.actIng), actNet = actIng - n(D.actGas), alq = +D.alq || 0;
+  const interes = n(D.intereses), divid = n(D.dividendos);
+  const otras = Math.max(0, actNet) + Math.max(0, alq) + interes + divid + Math.max(0, n(D.gan) - n(D.perd));
+  let red = 0;
+  if (rnt > 0 && rnt <= 19747.5 && otras <= 6500) { red = rnt <= 14852 ? 7302 : rnt <= 17673.52 ? 7302 - 1.75 * (rnt - 14852) : 2364.34 - 1.14 * (rnt - 17673.52); red = Math.min(Math.max(0, red), rnt); used.add('red-trabajo'); }
+  const rntRed = rnt - red, big = Math.max(0, rntRed + actNet + alq);
+  const limPP = Math.min(1500, .3 * Math.max(0, rnt + actNet)), redPP = Math.min(n(D.pp), limPP); if (n(D.pp)) used.add('plan-pensiones');
+  if (n(D.pp) > limPP) W.push('La aportación a planes de pensiones supera el límite reducible (' + limPP.toFixed(2) + ' €). Solo se reduce hasta ese importe.');
+  const blg = Math.max(0, big - redPP);
+  const gp = n(D.gan) - n(D.perd), rcm = interes + divid;
+  const bia = gp < 0 ? rcm - Math.min(-gp, .25 * rcm) : rcm + gp;
+  let min = M.personal; used.add('minimo-personal');
+  const edad = n(D.edad); if (edad > 65) { min += M.e65; used.add('minimo-edad'); } if (edad > 75) min += M.e75;
+  const h = Math.floor(n(D.hijos)), h3 = Math.min(h, Math.floor(n(D.hijos3))), f = D.compartidos ? .5 : 1;
+  if (h) { used.add('minimo-desc'); for (let i = 0; i < h; i++) min += M.desc[Math.min(i, M.desc.length - 1)] * f; min += M.menor3 * h3 * f; }
+  if (n(D.discap) >= 33) W.push('Discapacidad: no se calculan sus mínimos ni reducciones adicionales. Añade su efecto en «Otras deducciones» tras consultar el Manual de la AEAT.');
+  let aut = R.autSup; const custom = parseScale(D.autScale), cat = R.autCCAA[D.ccaa];
+  if (D.autScale && D.autScale.trim() && !custom) W.push('La escala autonómica personalizada no es válida (formato «desde;tipo» por línea, empezando en 0). Se usa la de la comunidad o la supletoria.');
+  if (custom) aut = custom; else if (cat) { aut = cat; used.add('escala-aut-cat'); }
+  else { used.add('escala-aut'); W.push('Escala autonómica no verificada para tu comunidad: se usa la supletoria. Pega la escala oficial de tu comunidad en «Deducciones» para un cálculo más fiel.'); }
+  const minGen = Math.min(min, blg), extra = min - minGen;
+  const cEst = Math.max(0, esc(blg, R.estatal) - esc(minGen, R.estatal)), cAut = Math.max(0, esc(blg, aut) - esc(minGen, aut));
+  const minAh = Math.min(extra, bia), cAh = Math.max(0, 2 * esc(bia, R.ahorro) - 2 * esc(minAh, R.ahorro));
+  const ci = cEst + cAut + cAh, ded = n(D.dedcuota), cl1 = Math.max(0, ci - ded);
+  let smiRaw = 0;
+  if (R.smi && bruto > 0 && bruto < R.smi.fin && otras <= R.smi.otras) smiRaw = Math.max(0, bruto <= R.smi.pleno ? R.smi.max : R.smi.max - R.smi.pend * (bruto - R.smi.pleno));
+  const topeSmi = blg > 0 ? (cEst + cAut) * Math.min(1, Math.max(0, rntRed) / blg) : 0;
+  const smi = Math.min(smiRaw, cl1, topeSmi); if (smiRaw > 0) used.add('smi');
+  if (smiRaw > 0 && smi < smiRaw - .005) W.push('Deducción por SMI: te correspondería hasta ' + smiRaw.toFixed(2) + ' €, pero se limita a ' + smi.toFixed(2) + ' € porque no puede superar la cuota que corresponde a tus rendimientos del trabajo.');
+  const cl = cl1 - smi;
+  const ret2 = ret + n(D.otrasRet), res = cl - ret2;
+  const ingresos = bruto + actIng + Math.max(0, alq) + interes + divid + Math.max(0, gp);
+  const gastos = gOtros + ss + sind + n(D.actGas) + redPP;
+  const base = blg + bia, tMarg = blg > min ? marg(blg, R.estatal) + marg(blg, aut) : 0, tEf = base > 0 ? cl / base : 0;
+  if (bruto > 0 && ss === 0) W.push('Has indicado salario pero ninguna cotización a la Seguridad Social: el resultado saldrá más alto de lo real.');
+  if (bruto > 0 && ret === 0) W.push('Salario sin retenciones: comprueba tu nómina o el certificado de retenciones.');
+  if (ss > bruto) E.push('Las cotizaciones a la Seguridad Social no pueden superar el salario bruto.');
+  if (h3 < Math.floor(n(D.hijos3))) W.push('Hay más hijos menores de 3 años que hijos en total: se han limitado.');
+  if (pag.length > 1) W.push('Con más de un pagador cambian los límites de obligación de declarar (consulta el Manual de la AEAT).');
+  if (ret2 > bruto + actIng + 1 && ret2 > 0) E.push('Las retenciones superan los ingresos: dato incoherente.');
+  if (!ingresos) W.push('Introduce al menos un ingreso para obtener un resultado.');
+  return { ej, etiqueta: R.etiqueta, bruto, ss, gOtros, sind, rnt, red, rntRed, actNet, alq, interes, divid, gp, big, redPP, blg, bia, min, minGen, cEst, cAut, cAh, ci, ded, smi, cl, ret: ret2, res, ingresos, gastos, base, tMarg, tEf, W, E, reglas: R.reglas.filter(r => used.has(r.id)), todas: R.reglas, valido: !E.length };
+}
+return { calc, esc, RULES, ejercicios: Object.keys(RULES).map(Number).sort((a, b) => b - a) };
+})();
+</script>
+
+<!-- ============ INTERFAZ ============ -->
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const eur = v => (+v || 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+const pct = v => (v * 100).toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' %';
+const KEY = 'irpf.v1', st = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} } };
+const CCAA = ['Andalucía', 'Aragón', 'Asturias', 'Illes Balears', 'Canarias', 'Cantabria', 'Castilla-La Mancha', 'Castilla y León', 'Cataluña', 'Comunitat Valenciana', 'Extremadura', 'Galicia', 'La Rioja', 'Madrid', 'Murcia', 'País Vasco (régimen foral)', 'Navarra (régimen foral)', 'Ceuta y Melilla (régimen especial)'];
+const blank = () => ({ ejercicio: 2026, nombre: '', edad: 35, estado: 'Soltero/a', ccaa: 'Cataluña', hijos: 0, hijos3: 0, compartidos: false, discap: 0, pagadores: [{ n: 'Empresa 1', bruto: 0, ret: 0 }], ss: 0, actIng: 0, actGas: 0, alq: 0, intereses: 0, dividendos: 0, gan: 0, perd: 0, sind: 0, pp: 0, dedcuota: 0, otrasRet: 0, autScale: '', consentSens: false });
+let S = st.get() || {}; let D = Object.assign(blank(), S.D || {}); let hist = S.hist || []; let theme = S.theme || null, step = 1, cmp = [];
+if (S.D && !S.D.ejercicio) D.ejercicio = 2025; hist.forEach(x => { if (x.D && !x.D.ejercicio) x.D.ejercicio = 2025; });
+const save = () => st.set({ D, hist, theme });
+const applyTheme = () => document.documentElement.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+$('#bTheme').onclick = () => { theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); };
+
+const EJ = IRPF.ejercicios;
+/* ---- textos legales ---- */
+/* IMPORTANTE: completa estos datos con los del titular real antes de publicar la app (art. 10 LSSI-CE). */
+const LEGAL = { titular: '[Nombre y apellidos o razón social]', nif: '[NIF/CIF]', domicilio: '[Domicilio]', email: '[Correo de contacto]', precio: 'Gratuito (sin coste para el usuario)', version: '23/11/2026' };
+const SENS = ['discap', 'sind'], TERMS_KEY = 'irpf.terms.v1';
+const TXT = {
+  aviso: ['Aviso legal', [
+    'Información general conforme al artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE).',
+    '# Titular',
+    'Titular: ' + LEGAL.titular + ' · NIF/CIF: ' + LEGAL.nif + ' · Domicilio: ' + LEGAL.domicilio + ' · Contacto: ' + LEGAL.email,
+    '# Precio',
+    LEGAL.precio + '. Si en el futuro se cobrara por el servicio, el precio se mostrará íntegro y con el desglose de impuestos aplicables.',
+    '# Objeto',
+    'Simulador orientativo del IRPF (territorio común, ejercicios ' + EJ.slice().reverse().join(' y ') + '). No presenta declaraciones ni actúa como representante o colaborador social ante la Agencia Estatal de Administración Tributaria (AEAT). La presentación oficial se realiza por el propio contribuyente en la sede electrónica de la AEAT (Renta WEB) con su certificado digital, DNIe o Cl@ve.'
+  ]],
+  priv: ['Política de privacidad', [
+    'Versión de ' + LEGAL.version + '. Conforme al Reglamento (UE) 2016/679 (RGPD) y a la Ley Orgánica 3/2018 (LOPDGDD).',
+    '# Responsable',
+    LEGAL.titular + ' (' + LEGAL.nif + '). Contacto para ejercer tus derechos: ' + LEGAL.email,
+    '# Qué datos se tratan y dónde',
+    'Los datos que introduces (ingresos, retenciones, situación familiar, etc.) se procesan y guardan únicamente en tu navegador (almacenamiento local). No se envían a ningún servidor, no se usan cookies ni herramientas de analítica y el responsable no tiene acceso a ellos.',
+    '# Finalidad y base jurídica',
+    'Calcular y mostrarte la simulación. La base es la ejecución del servicio que solicitas (art. 6.1.b RGPD). Los datos de discapacidad y las cuotas sindicales pueden revelar salud o afiliación sindical (categorías especiales, art. 9 RGPD): solo se habilitan si das tu consentimiento explícito (art. 9.2.a) y puedes retirarlo en cualquier momento, con lo que esos campos se borran.',
+    '# Conservación y seguridad',
+    'Los datos permanecen en tu navegador hasta que los elimines con el botón «Eliminar todos mis datos» del historial. Al estar guardados sin cifrar en tu dispositivo, no uses la app en equipos compartidos o públicos, o bórralos al terminar. Si en el futuro se añadiera un servidor, se informaría antes, se aplicaría cifrado y se realizaría una evaluación de impacto (art. 35 RGPD).',
+    '# Tus derechos',
+    'Acceso, rectificación, supresión, limitación, oposición y portabilidad (arts. 15 a 22 RGPD). En el historial puedes descargar tus datos en JSON y borrarlos. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).',
+    '# Confidencialidad tributaria',
+    'Se trata la información fiscal con carácter reservado, en línea con el artículo 95 de la Ley General Tributaria.'
+  ]],
+  cond: ['Condiciones de uso', [
+    'Versión de ' + LEGAL.version + '. Lee estas condiciones antes de usar la herramienta.',
+    '# 1. Qué es y qué no es',
+    'Es un simulador orientativo, no una declaración oficial ni asesoramiento fiscal. No presenta nada ante la AEAT y no crea ninguna relación de representación contigo.',
+    '# 2. Límites conocidos del cálculo',
+    'Se usa la escala autonómica supletoria salvo que pegues la de tu comunidad (para Cataluña hay una incluida, contrastada en una fuente secundaria). Algunas reglas figuran como «Sin verificar» o «Provisional» en el desglose. Las del ejercicio 2026 son provisionales hasta que la AEAT publique su Manual de Renta 2026, en 2027. No se calculan la tributación conjunta, los regímenes foral y especial, ni las ventajas por discapacidad. Los resultados pueden diferir del de Renta WEB.',
+    '# 3. Tu responsabilidad',
+    'La declaración es una autoliquidación: el obligado frente a la Hacienda Pública eres tú. La exención de sanciones por errores de programas (art. 179.2.e LGT) solo cubre los programas facilitados por la AEAT, no esta herramienta. Contrasta siempre el resultado con Renta WEB o con un profesional antes de presentar.',
+    '# 4. Responsabilidad del titular',
+    'El titular responde en los términos que establece la ley y no excluye la responsabilidad que no pueda excluirse, en particular frente a consumidores y usuarios (Real Decreto Legislativo 1/2007). Se procura la exactitud del cálculo, pero no se garantiza que esté libre de errores ni actualizado a cambios normativos posteriores.',
+    '# 5. Contratación y modificaciones',
+    'El uso es gratuito y se perfecciona al aceptar estas condiciones. Si cambian, se mostrará la nueva versión y se te pedirá aceptarla de nuevo.',
+    '# 6. Ley aplicable',
+    'Legislación española. Si eres consumidor, puedes acudir a los tribunales de tu domicilio.'
+  ]]
+};
+function legalBody(dg, keys) { keys.forEach((k, i) => { const [t, ps] = TXT[k]; dg.append(el(i ? 'h2' : 'h2', null, t)); ps.forEach(p => dg.append(p.startsWith('# ') ? el('h3', null, p.slice(2)) : el('p', null, p))); }); }
+let forced = false;
+function openLegal(k) {
+  const dg = $('#dlg'); forced = false; dg.textContent = ''; legalBody(dg, [k]);
+  const b = el('div', 'nav'), c = el('button', 'p', 'Cerrar'); c.onclick = () => dg.close(); b.append(c); dg.append(b); if (!dg.open) dg.showModal();
+}
+function termsOk() { try { return localStorage.getItem(TERMS_KEY) === '1'; } catch (e) { return false; } }
+function showTerms() {
+  const dg = $('#dlg'); forced = true; dg.textContent = ''; dg.append(el('h2', null, 'Antes de empezar'), el('p', null, 'Para usar el simulador debes leer y aceptar el aviso legal, la política de privacidad y las condiciones de uso.')); legalBody(dg, ['aviso', 'priv', 'cond']);
+  const l = el('label', 'acc'), ck = el('input'), b = el('button', 'p', 'Aceptar y continuar'); ck.type = 'checkbox'; b.disabled = true; b.style.marginTop = '12px'; ck.onchange = () => b.disabled = !ck.checked;
+  b.onclick = () => { try { localStorage.setItem(TERMS_KEY, '1'); } catch (e) {} forced = false; dg.close(); };
+  l.append(ck, el('span', null, 'He leído y acepto el aviso legal, la política de privacidad y las condiciones de uso.')); dg.append(l, b); if (!dg.open) dg.showModal();
+}
+function initLegal() {
+  $('#dlg').addEventListener('cancel', e => { if (forced) e.preventDefault(); });
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => openLegal(b.dataset.l));
+  $('#lf-t').textContent = 'Titular: ' + LEGAL.titular + ' · NIF ' + LEGAL.nif + ' · ' + LEGAL.email;
+  if (!termsOk()) showTerms();
+}
+function consentCard(root) {
+  const c = card('Datos especialmente protegidos', 'La discapacidad y las cuotas sindicales pueden revelar salud o afiliación sindical (art. 9 RGPD). Solo se habilitan con tu consentimiento explícito, se guardan únicamente en tu navegador y puedes retirarlo cuando quieras (se borrarán).');
+  const l = el('label', 'c'), i = el('input'); i.type = 'checkbox'; i.checked = !!D.consentSens;
+  i.onchange = () => { D.consentSens = i.checked; if (!i.checked) { D.discap = 0; D.sind = 0; } document.querySelectorAll('[data-k]').forEach(x => { if (SENS.includes(x.dataset.k)) { x.disabled = !i.checked; if (!i.checked) x.value = 0; } }); save(); update(); };
+  l.append(i, el('span', null, 'Consiento explícitamente el tratamiento de estos datos en mi navegador para calcular la simulación.')); c.append(l); root.prepend(c);
+}
+
+const FIELDS = {
+  1: [['ejercicio', 'Ejercicio fiscal', 'select', 'Año al que corresponde la declaración. La Renta 2026 se presenta en la campaña de 2027.', EJ.map(String)],
+      ['nombre', 'Nombre y apellidos (opcional)', 'text', 'Solo aparece en tus informes. No pedimos DNI porque no hace falta para calcular.'],
+      ['edad', 'Edad a 31 de diciembre del ejercicio', 'number', 'Afecta al mínimo personal (mayores de 65 y 75 años).'],
+      ['estado', 'Estado civil', 'select', 'Se calcula como declaración individual. La tributación conjunta no está incluida.', ['Soltero/a', 'Casado/a', 'Pareja de hecho', 'Separado/a o divorciado/a', 'Viudo/a']],
+      ['ccaa', 'Comunidad autónoma de residencia fiscal', 'select', 'Fija la parte autonómica de la escala y sus deducciones.', CCAA],
+      ['hijos', 'Hijos y descendientes con derecho a mínimo', 'number', 'Menores de 25 años, o con discapacidad, que convivan contigo y ganen poco.'],
+      ['hijos3', 'De ellos, menores de 3 años', 'number', 'Aumentan el mínimo familiar.'],
+      ['compartidos', 'Los hijos se reparten con el otro progenitor (50 %)', 'check', 'Marca si ambos aplicáis el mínimo por mitades.'],
+      ['discap', 'Grado de discapacidad propio (%)', 'number', 'Informativo: sus ventajas no se calculan, te avisaremos.']],
+  2: [['ss', 'Cotizaciones a la Seguridad Social (anual)', 'number', 'Aparecen en tu nómina o certificado de retenciones.'],
+      ['actIng', 'Ingresos de actividades económicas / autónomo', 'number', 'Facturación del año sin IVA.'],
+      ['actGas', 'Gastos deducibles de la actividad', 'number', 'Cuota de autónomos, suministros, material… con justificante.'],
+      ['alq', 'Rendimiento neto de alquileres', 'number', 'Ingresos menos gastos deducibles. Indícalo ya neto y sin reducciones.'],
+      ['intereses', 'Intereses bancarios', 'number', 'Tributan en la base del ahorro.'],
+      ['dividendos', 'Dividendos', 'number', 'Tributan en la base del ahorro.'],
+      ['gan', 'Ganancias patrimoniales (ventas de fondos, acciones…)', 'number', 'Ganancia neta de cada venta.'],
+      ['perd', 'Pérdidas patrimoniales', 'number', 'Compensan ganancias del mismo ejercicio.']],
+  3: [['sind', 'Cuotas sindicales y colegios profesionales', 'number', 'Gasto deducible del trabajo (con límites legales).'],
+      ['pp', 'Aportaciones a planes de pensiones individuales', 'number', 'Reducen la base imponible hasta el límite legal.'],
+      ['dedcuota', 'Otras deducciones de la cuota (importe ya calculado)', 'number', 'Maternidad, familia numerosa, donaciones, vivienda, autonómicas… Calcúlalas con el Manual de la AEAT: aquí se restan tal cual. No incluyas la deducción por SMI de 2026: se calcula sola.'],
+      ['otrasRet', 'Otras retenciones y pagos a cuenta', 'number', 'Retenciones del 19 % del ahorro, pagos fraccionados de autónomos…']]
+};
+function field([k, label, type, hint, opts]) {
+  const l = el('label', type === 'check' ? 'c' : ''), i = type === 'select' ? el('select') : el('input');
+  if (type === 'select') opts.forEach(o => { const op = el('option', null, o); op.value = o; i.append(op); }); else if (type === 'check') i.type = 'checkbox'; else { i.type = type; if (type === 'number') { i.min = 0; i.step = 'any'; i.inputMode = 'decimal'; } }
+  if (type === 'check') i.checked = !!D[k]; else i.value = D[k] == null ? '' : D[k];
+  i.dataset.k = k; if (SENS.includes(k) && !D.consentSens) i.disabled = true;
+  i.oninput = i.onchange = () => { D[k] = type === 'check' ? i.checked : type === 'number' ? (i.value === '' ? 0 : +i.value) : k === 'ejercicio' ? +i.value : i.value; save(); update(); };
+  l.append(...(type === 'check' ? [i, el('span', null, label)] : [el('span', null, label), i]));
+  const w = el('div'); w.append(l); if (hint) w.append(el('div', 'hint', hint)); return w;
+}
+const card = (t, sub) => { const c = el('div', 'card'); c.append(el('h2', null, t)); if (sub) c.append(el('div', 'hint', sub)); return c; };
+const navBtns = () => { const n = el('div', 'nav noprint'), a = el('button', null, '← Anterior'), b = el('button', 'p', step === 4 ? 'Ver historial →' : 'Siguiente →'); a.onclick = () => go(step - 1); b.onclick = () => go(step + 1); a.disabled = step === 1; n.append(a, b); return n; };
+function buildForm(s, title, sub, extra) {
+  const c = card(title, sub), g = el('div', 'grid'); FIELDS[s].forEach(f => g.append(field(f))); c.append(g); const root = $('#s' + s); root.textContent = ''; root.append(c); if (extra) extra(root); root.append(navBtns());
+}
+function pagadores(root) {
+  const c = card('Pagadores y retenciones', 'Añade cada empresa o entidad que te pague (nóminas, pensiones, paro). La suma forma tus rendimientos del trabajo.'), box = el('div');
+  const draw = () => { box.textContent = ''; D.pagadores.forEach((p, i) => { const r = el('div', 'pg'); [['n', 'Pagador', 'text'], ['bruto', 'Bruto anual (€)', 'number'], ['ret', 'IRPF retenido (€)', 'number']].forEach(([k, lb, t]) => { const l = el('label'), inp = el('input'); inp.type = t; if (t === 'number') { inp.min = 0; inp.step = 'any'; inp.inputMode = 'decimal'; } inp.value = p[k]; inp.oninput = () => { p[k] = t === 'number' ? +inp.value || 0 : inp.value; save(); update(); }; l.append(el('span', null, lb), inp); r.append(l); }); const x = el('button', 'd', '✕'); x.title = 'Quitar'; x.disabled = D.pagadores.length < 2; x.onclick = () => { D.pagadores.splice(i, 1); save(); draw(); update(); }; r.append(x); box.append(r); }); };
+  const add = el('button', null, '+ Añadir pagador'); add.style.marginTop = '10px'; add.onclick = () => { D.pagadores.push({ n: 'Pagador ' + (D.pagadores.length + 1), bruto: 0, ret: 0 }); save(); draw(); };
+  draw(); c.append(box, add); root.prepend(c);
+}
+function concepts(root) {
+  const c = card('Tres conceptos que conviene no mezclar'); const t = el('div', 'three');
+  [['Gastos deducibles', 'Restan del ingreso para obtener el rendimiento neto (p. ej. cotizaciones, 2.000 € de gastos).'], ['Reducciones de la base', 'Restan de la base imponible antes de aplicar la escala (p. ej. plan de pensiones).'], ['Deducciones de la cuota', 'Restan del impuesto ya calculado (p. ej. maternidad, donaciones).']].forEach(([a, b]) => { const d = el('div'); d.append(el('b', null, a), el('br'), b); t.append(d); }); c.append(t); root.prepend(c);
+}
+function autScale(root) {
+  const c = card('Escala autonómica (opcional)', 'Pega la escala de tu comunidad, una línea por tramo con «desde;tipo %». Ejemplo: 0;9,5. Búscala en el Manual práctico de Renta de la AEAT del ejercicio elegido. Para Cataluña ya hay una incluida (provisional).'), ta = el('textarea'); ta.placeholder = '0;9,5\n12450;12\n20200;15'; ta.value = D.autScale; ta.oninput = () => { D.autScale = ta.value; save(); update(); }; c.append(ta); root.insertBefore(c, root.lastChild);
+}
+
+/* ---- resultados ---- */
+function resultView(r, big) {
+  const w = el('div'); if (!r.valido) { r.E.forEach(m => w.append(el('div', 'alert e', m))); return w; }
+  const z = Math.abs(r.res) < .5, lab = z ? 'RESULTADO CERO' : r.res < 0 ? 'A DEVOLVER' : 'A PAGAR';
+  w.append(el('div', 'lab ' + (z ? '' : r.res < 0 ? 'ok' : 'bad'), lab + ' (ESTIMACIÓN)'), el('div', 'big ' + (z ? '' : r.res < 0 ? 'ok' : 'bad'), eur(Math.abs(r.res))));
+  if (big) { const k = el('div', 'kpis'); [['Ingresos totales', eur(r.ingresos)], ['Gastos y reducciones', eur(r.gastos)], ['Base liquidable', eur(r.base)], ['Tipo marginal', pct(r.tMarg)], ['Tipo efectivo', pct(r.tEf)], ['Retenciones', eur(r.ret)], ['Impuesto estimado', eur(r.cl)]].forEach(([a, b]) => { const d = el('div', 'kpi'); d.append(el('b', null, b), el('span', null, a)); k.append(d); }); w.append(k); }
+  return w;
+}
+function renderResult() {
+  const r = IRPF.calc(D), root = $('#s4'); root.textContent = '';
+  const pr = el('div', 'pr'); pr.append(el('h2', null, 'Simulación de IRPF · Renta ' + r.ej + (D.nombre ? ' · ' + D.nombre : '')), el('div', 'hint', 'Informe orientativo generado el ' + new Date().toLocaleDateString('es-ES') + '. No es una declaración oficial ni asesoramiento fiscal; el contribuyente es el único responsable de su declaración.')); root.append(pr);
+  const c1 = el('div', 'card res'); c1.append(resultView(r, true)); root.append(c1);
+  r.E.forEach(m => r.valido && root.append(el('div', 'alert e', m))); r.W.forEach(m => root.append(el('div', 'alert', m)));
+  if (!r.valido) return;
+  const c2 = card('Gráfico', 'Comparación visual de las cantidades principales.'), bars = el('div', 'bars'), mx = Math.max(r.ingresos, 1);
+  [['Ingresos', r.ingresos], ['Base liquidable', r.base], ['Impuesto estimado', r.cl], ['Retenciones', r.ret]].forEach(([a, v]) => { const d = el('div', 'r'), b = el('i'); b.style.width = Math.min(100, v / mx * 100) + '%'; const w = el('div'); w.append(b); d.append(el('span', null, a), w, el('span', null, eur(v))); bars.append(d); }); c2.append(bars); root.append(c2);
+  const c3 = card('Desglose del cálculo'), t = el('table');
+  [['Rendimientos íntegros del trabajo', r.bruto], ['− Cotizaciones a la Seguridad Social', -r.ss], ['− Otros gastos deducibles (2.000 €) y cuotas', -(r.gOtros + r.sind)], ['= Rendimiento neto del trabajo', r.rnt], ['− Reducción por rendimientos del trabajo', -r.red], ['+ Rendimiento neto de actividades', r.actNet], ['+ Rendimiento neto de alquileres', r.alq], ['= Base imponible general', r.big], ['− Reducción por plan de pensiones', -r.redPP], ['= Base liquidable general', r.blg], ['Base liquidable del ahorro', r.bia], ['Mínimo personal y familiar', r.min], ['Cuota íntegra estatal', r.cEst], ['Cuota íntegra autonómica', r.cAut], ['Cuota íntegra del ahorro', r.cAh], ['= Cuota íntegra total', r.ci], ['− Deducciones de la cuota', -r.ded], ...(r.ej >= 2026 ? [['− Deducción por SMI (rendimientos bajos)', -r.smi]] : []), ['= Cuota líquida', r.cl], ['− Retenciones y pagos a cuenta', -r.ret], ['= Resultado de la declaración', r.res]].forEach(([a, v]) => { const tr = el('tr'); tr.append(el('td', a.startsWith('=') ? 'b' : null, a), el('td', 'n', eur(v))); if (a.startsWith('=')) tr.style.fontWeight = 700; t.append(tr); }); c3.append(t); root.append(c3);
+  const c4 = card('¿Y si cambia algo?', 'Escenarios rápidos calculados con el mismo motor.'); const diff = (mod, txt) => { const D2 = JSON.parse(JSON.stringify(D)); mod(D2); const r2 = IRPF.calc(D2), d = r2.res - r.res; c4.append(el('div', null, txt + ': ' + (d > 0 ? 'pagarías ' : 'ahorrarías ') + eur(Math.abs(d)) + ' ' + (d > 0 ? 'más' : 'menos'))); };
+  diff(x => x.pp = (+x.pp || 0) + 500, 'Aportar 500 € más a un plan de pensiones'); diff(x => x.pagadores[0].bruto = (+x.pagadores[0].bruto || 0) + 1000, 'Cobrar 1.000 € brutos más (sin cambiar retenciones)'); root.append(c4);
+  const c5 = card('Reglas fiscales aplicadas', 'Cada regla indica fuente, vigencia y si está verificada. «Provisional» es una regla trasladada del ejercicio anterior o contrastada solo en fuentes secundarias. Ni las provisionales ni las no verificadas deben tomarse como cálculo definitivo.'), rt = el('table');
+  rt.innerHTML = '<tr><th>Regla</th><th>Fuente y vigencia</th><th>Estado</th></tr>'; r.reglas.forEach(g => { const tr = el('tr'); tr.append(el('td', null, g.txt), el('td', null, g.fuente + ' · ' + g.vig), el('td', g.ok ? 'ok' : 'warn', g.ok ? 'Verificada' : g.prov ? 'Provisional' : 'Sin verificar')); rt.append(tr); }); c5.append(rt); root.append(c5);
+  const act = el('div', 'nav noprint'), sv = el('button', 'p', 'Guardar simulación'), pdf = el('button', null, 'Exportar PDF'); sv.onclick = saveSim; pdf.onclick = () => { go(4); window.print(); }; act.append(sv, pdf); root.append(act, navBtns());
+}
+function saveSim() {
+  const r = IRPF.calc(D); if (!r.valido) return;
+  const name = (prompt0 || 'Simulación ' + (hist.length + 1)); hist.unshift({ id: Date.now(), name, fecha: new Date().toLocaleDateString('es-ES'), D: JSON.parse(JSON.stringify(D)), k: { ingresos: r.ingresos, base: r.base, cl: r.cl, ret: r.ret, res: r.res, tEf: r.tEf } }); save(); toast('Simulación guardada en el historial');
+}
+let prompt0 = ''; 
+function renderHist() {
+  const root = $('#s5'); root.textContent = '';
+  const c = card('Historial y comparativa', 'Guarda escenarios (distinto salario, con o sin plan de pensiones…) y compáralos. Los datos se guardan solo en este navegador.'), nm = el('input'); nm.placeholder = 'Nombre de la simulación (opcional)'; nm.oninput = () => prompt0 = nm.value; nm.value = prompt0; const sv = el('button', 'p', 'Guardar la simulación actual'); sv.onclick = () => { saveSim(); prompt0 = ''; renderHist(); }; sv.style.marginTop = '8px'; c.append(nm, sv); root.append(c);
+  const h = card('Simulaciones guardadas'); if (!hist.length) h.append(el('div', 'hint', 'Aún no hay ninguna.')); else { const t = el('table'); t.innerHTML = '<tr><th></th><th>Nombre</th><th class="n">Ingresos</th><th class="n">Resultado</th><th></th></tr>'; hist.forEach(s => { const tr = el('tr'), ck = el('input'); ck.type = 'checkbox'; ck.checked = cmp.includes(s.id); ck.onchange = () => { cmp = ck.checked ? cmp.concat(s.id).slice(-2) : cmp.filter(x => x !== s.id); renderHist(); }; const a = el('td'); a.append(ck); const td = el('td'); td.append(el('b', null, s.name), el('div', 'hint', s.fecha + ' · Renta ' + (s.D.ejercicio || 2025))); const act = el('td'), ld = el('button', null, 'Cargar'), dl = el('button', 'd', '✕'); ld.onclick = () => { D = Object.assign(blank(), JSON.parse(JSON.stringify(s.D))); save(); go(2); }; dl.onclick = () => { hist = hist.filter(x => x.id !== s.id); cmp = cmp.filter(x => x !== s.id); save(); renderHist(); }; act.append(ld, dl); tr.append(a, td, el('td', 'n', eur(s.k.ingresos)), el('td', 'n ' + (s.k.res < 0 ? 'ok' : 'bad'), (s.k.res < 0 ? 'Devolver ' : 'Pagar ') + eur(Math.abs(s.k.res))), act); t.append(tr); }); h.append(t); } root.append(h);
+  if (cmp.length === 2) { const [a, b] = cmp.map(id => hist.find(x => x.id === id)); const c2 = card('Comparativa: «' + a.name + '» frente a «' + b.name + '»'), t = el('table'); t.innerHTML = '<tr><th></th><th class="n">' + a.name.replace(/</g, '&lt;') + '</th><th class="n">' + b.name.replace(/</g, '&lt;') + '</th><th class="n">Diferencia</th></tr>'; [['Ingresos', 'ingresos'], ['Base liquidable', 'base'], ['Impuesto (cuota líquida)', 'cl'], ['Retenciones', 'ret'], ['Resultado', 'res']].forEach(([l, k]) => { const tr = el('tr'); tr.append(el('td', null, l), el('td', 'n', eur(a.k[k])), el('td', 'n', eur(b.k[k])), el('td', 'n', eur(b.k[k] - a.k[k]))); t.append(tr); }); c2.append(t, el('div', 'hint', (a.D.ejercicio || 2025) !== (b.D.ejercicio || 2025) ? 'Atención: comparas ejercicios distintos, con reglas fiscales diferentes.' : 'Ambas simulaciones usan las reglas del ejercicio ' + (a.D.ejercicio || 2025) + '.')); root.append(c2); }
+  const p = card('Privacidad'), del = el('button', 'd', 'Eliminar todos mis datos'); const ex = el('button', null, 'Descargar mis datos (JSON)'); ex.style.marginTop = '8px'; ex.style.marginRight = '8px'; ex.onclick = async () => { const txt = JSON.stringify({ D, hist }, null, 2); let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) {} if (dl) { try { await dl.save({ filename: 'mis-datos-irpf.json', data: txt }); } catch (e) { if (!e || e.code !== 'declined') toast('No se pudo guardar el archivo'); } return; } const a = el('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'mis-datos-irpf.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  p.append(el('div', 'hint', 'No se envía nada a ningún servidor. Todo se guarda en tu navegador: puedes descargarlo o borrarlo aquí (derechos de portabilidad y supresión).'), ex, del); del.style.marginTop = '8px'; del.onclick = () => { if (!del.dataset.s) { del.dataset.s = 1; del.textContent = 'Pulsa otra vez para confirmar'; return; } D = blank(); hist = []; cmp = []; save(); build(); go(1); toast('Datos eliminados'); }; root.append(p, navBtns());
+}
+let tt; function toast(m) { let t = $('#toast'); if (!t) { t = el('div'); t.id = 't'; t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9'; t.className = 'noprint'; document.body.append(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2400); }
+
+/* ---- navegación ---- */
+const NAMES = ['Datos', 'Ingresos', 'Deducciones', 'Resultado', 'Historial'];
+function update() { const r = IRPF.calc(D), m = $('#mini'); m.textContent = ''; $('#bEj').textContent = 'Renta ' + r.ej + ' · territorio común'; document.title = 'Simulador IRPF · Renta ' + r.ej; const v = resultView(r, false); m.append(v); m.querySelectorAll('.big').forEach(x => x.style.fontSize = '24px'); if (step === 4) renderResult(); }
+function go(s) { step = Math.max(1, Math.min(5, s)); document.querySelectorAll('.sec').forEach((e, i) => e.hidden = i + 1 !== step); $('#steps').querySelectorAll('button').forEach((b, i) => b.className = i + 1 === step ? 'on' : ''); $('#prog').style.width = step * 20 + '%'; if (step === 4) renderResult(); if (step === 5) renderHist(); scrollTo(0, 0); }
+function build() {
+  buildForm(1, '1 · Datos personales', 'Los datos personales determinan tus mínimos y la comunidad que aplica.', consentCard);
+  buildForm(2, '2 · Ingresos y rendimientos', 'Introduce importes anuales brutos. Deja a cero lo que no tengas.', pagadores);
+  buildForm(3, '3 · Reducciones y deducciones', 'Solo se calculan las reglas verificadas; el resto se introduce manualmente.', r => { concepts(r); autScale(r); consentCard(r); });
+  const s = $('#steps'); s.textContent = ''; NAMES.forEach((n, i) => { const b = el('button', null, (i + 1) + ' ' + n); b.onclick = () => go(i + 1); s.append(b); });
+}
+window.__irpf = { IRPF, get D() { return D; }, set D(v) { D = v; } };
+applyTheme(); build(); update(); go(1); initLegal();
+})();
+</script>
+</body>
+</html>
+
+</body></html>

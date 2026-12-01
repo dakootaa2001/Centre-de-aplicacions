@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Centro de aplicaciones</title>
+<style>
+:root{--bg:#eef1f8;--fg:#141824;--mut:#667085;--card:rgba(255,255,255,.72);--line:rgba(20,24,40,.12);--acc:#5b6cff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#0d0f16;--fg:#eef0f6;--mut:#98a2b3;--card:rgba(32,36,52,.62);--line:rgba(255,255,255,.12)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(40% 35% at 15% 10%,#5b6cff55,transparent),radial-gradient(35% 35% at 85% 20%,#ec489955,transparent),radial-gradient(40% 40% at 60% 95%,#14b8a655,transparent);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.15) translate(2%,2%)}}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 70px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{margin:0;font-size:28px;letter-spacing:-.02em;flex:1 1 100%}
+.search{flex:1 1 240px}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=search],.form input:not([type=checkbox]),select,textarea{width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(18px);padding:0 16px;outline:none}
+textarea{height:200px;padding:12px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #5b6cff33}
+button{height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(18px);cursor:pointer;transition:transform .15s,background .15s}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.97)}
+.primary{background:var(--acc);border-color:transparent;color:#fff}.danger{background:#ef4444;border-color:transparent;color:#fff}
+a.btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(18px);color:inherit;text-decoration:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.tab{height:36px;border-radius:999px}.tab.on{background:var(--fg);color:var(--bg)}.tab.over{outline:2px dashed var(--acc)}.tab.ghost{border-style:dashed;background:transparent}
+#catbar{display:flex;gap:8px;align-items:center;min-height:0;margin-bottom:6px;color:var(--mut);font-size:13px;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:22px 12px;margin-top:18px}
+.go{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;color:inherit;text-decoration:none;outline:none;border-radius:14px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border-radius:18px;cursor:pointer;outline:none;animation:pop .4s both;animation-delay:calc(var(--i)*25ms);transition:transform .2s,background .2s}
+.tile:hover,.tile:focus-within{transform:translateY(-4px) scale(1.04);background:var(--card)}
+.icon{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font-size:34px;color:#fff;font-weight:700;box-shadow:0 8px 20px #0003,inset 0 1px 0 #fff5}
+.name{font-size:13px;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.star{position:absolute;top:6px;right:8px;width:28px;height:28px;padding:0;border-radius:50%;opacity:0;font-size:15px}
+.tile:hover .star,.tile:focus-within .star,.star.on{opacity:1}.star.on{color:#f59e0b}
+@media(hover:none){.star{opacity:.8}}
+.del{display:none;position:absolute;top:4px;left:8px;width:26px;height:26px;padding:0;border-radius:50%;background:#ef4444;border:0;color:#fff}
+.editing .del{display:block}.editing .tile{animation:wig .3s infinite alternate}
+.drag{opacity:.35}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@keyframes wig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+#empty{text-align:center;color:var(--mut);margin-top:60px}
+.modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0006;backdrop-filter:blur(4px);opacity:0;transition:opacity .18s;z-index:10}
+.modal.show{opacity:1}.modal[hidden]{display:none}
+#box{width:min(440px,100%);max-height:90vh;overflow:auto;border-radius:22px;padding:22px;background:var(--bg);border:1px solid var(--line);box-shadow:0 30px 80px #0006;transform:translateY(12px) scale(.97);transition:transform .2s}
+.modal.show #box{transform:none}
+#box h2{margin:0 0 14px;font-size:20px}
+.form{display:grid;gap:12px}.form label,.lbl{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+.chk{display:flex!important;align-items:center;gap:8px;grid-template-columns:none}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid transparent}.sw button.on{border-color:var(--fg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<main>
+  <header>
+    <h1>Mis aplicaciones</h1>
+    <div class="search"><input id="q" type="search" placeholder="Buscar aplicaciones   ( / )" autocomplete="off"></div>
+    <div class="actions">
+      <a class="btn" href="agenda.html" target="_top">← Mi agenda</a>
+      <button id="bAdd" class="primary">+ Aplicación</button>
+      <button id="bEdit">Editar</button>
+      <button id="bTheme" title="Cambiar tema claro/oscuro">◐ Tema</button>
+      <button id="bData" title="Copia de seguridad">Datos</button>
+    </div>
+  </header>
+  <nav id="tabs"></nav>
+  <div id="catbar"></div>
+  <section id="grid"></section>
+  <p id="empty" hidden></p>
+</main>
+<div id="modal" class="modal" hidden><div id="box"></div></div>
+<div id="toast"></div>
+<script>
+(() => {
+'use strict';
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const COLORS = ['#4285f4', '#ea4335', '#34a853', '#f59e0b', '#7c4dff', '#ec4899', '#14b8a6', '#334155'];
+const shade = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.substr(i, 2), 16) * .68).toString(16).padStart(2, '0')).join('');
+const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : COLORS[7];
+function fixUrl(u) {
+  u = String(u || '').trim(); if (!u) return '';
+  if (/^(javascript|data|vbscript):/i.test(u)) return null;
+  const rel = /^(\.{1,2}\/|\/(?!\/))/.test(u) || /^[^\/\s:]+\.html?([?#].*)?$/i.test(u);
+  if (!rel && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u) && !/^mailto:/i.test(u)) u = 'https://' + u;
+  try { new URL(u, location.href); return u; } catch (e) { return null; }
+}
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ---------- datos y persistencia ---------- */
+const KEY = 'launcher.v3';
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} } };
+const A = (name, url, icon, color, cat, fav) => ({ id: uid(), name, url, icon, color, cat, fav: !!fav });
+const seed = () => ({ v: 2, theme: null, cats: ['Organización', 'Finanzas', 'Empresa', 'Juegos'], apps: [
+  A('Mi agenda', 'agenda.html', '📓', '#7c4dff', 'Organización', 1), A('Smart Money', 'smartmoney.html', '💰', '#34a853', 'Finanzas', 1), A('Tesorería', 'tesoreria.html', '💶', '#14b8a6', 'Finanzas', 1), A('Simulador IRPF', 'irpf.html', '🧾', '#4285f4', 'Finanzas'),
+  A('Comparador de proveedores', 'proveedores.html', '⚖️', '#f59e0b', 'Empresa'), A('Aldoria', 'aldoria.html', '🗡️', '#334155', 'Juegos', 1), A('Tukuna', 'tukuna.html', '🧩', '#ec4899', 'Juegos', 1)] });
+let S = store.get(); if (!S || !Array.isArray(S.apps) || !Array.isArray(S.cats)) S = seed();
+const LOCAL = { 'Mi agenda': 'agenda.html', 'Simulador IRPF': 'irpf.html', 'Aldoria': 'aldoria.html', 'Tukuna': 'tukuna.html', 'Smart Money': 'smartmoney.html', 'Tesorería': 'tesoreria.html', 'Comparador de proveedores': 'proveedores.html' };
+S.cats = [...new Set(S.cats.filter(x => typeof x === 'string' && x))];
+S.apps = S.apps.filter(a => a && typeof a === 'object').map(a => { const o = { id: String(a.id || uid()), name: String(a.name || 'App'), url: typeof a.url === 'string' ? a.url : '', icon: String(a.icon || ''), color: okColor(a.color), cat: String(a.cat || ''), fav: !!a.fav }; if (/claude\.ai\/artifact/i.test(o.url) && LOCAL[o.name]) o.url = LOCAL[o.name]; return o; });
+if (S.theme !== 'dark' && S.theme !== 'light') S.theme = null;
+if ((S.v || 0) < 2) { const D = seed(); D.apps.forEach(a => { if (!S.apps.some(x => x.name === a.name || x.url === a.url)) { S.apps.push(a); if (!S.cats.includes(a.cat)) S.cats.push(a.cat); } }); S.v = 2; }
+store.set(S);
+let cat = 'all', q = '', editing = false, dragId = null;
+const save = () => store.set(S);
+
+/* ---------- tema ---------- */
+function applyTheme() { document.documentElement.dataset.theme = S.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+$('#bTheme').onclick = () => { S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); };
+
+/* ---------- vista ---------- */
+const visible = () => S.apps.filter(a => q ? (a.name + ' ' + a.url).toLowerCase().includes(q) : cat === 'all' || (cat === 'fav' ? a.fav : a.cat === cat));
+function render() {
+  document.body.classList.toggle('editing', editing); $('#bEdit').textContent = editing ? 'Listo' : 'Editar';
+  tabs(); catBar();
+  const g = $('#grid'), list = visible(); g.textContent = ''; list.forEach((a, i) => g.append(tile(a, i)));
+  const e = $('#empty'); e.hidden = list.length > 0;
+  e.textContent = q ? 'Sin resultados para “' + q + '”' : cat === 'fav' ? 'Aún no tienes favoritas. Pulsa ☆ en una aplicación.' : 'No hay aplicaciones aquí. Pulsa “+ Aplicación”.';
+}
+function tabs() {
+  const t = $('#tabs'); t.textContent = '';
+  const mk = (id, label, drop) => {
+    const b = el('button', 'tab' + (cat === id && !q ? ' on' : ''), label);
+    b.onclick = () => { cat = id; q = ''; $('#q').value = ''; render(); };
+    if (drop) {
+      b.ondragover = e => { e.preventDefault(); b.classList.add('over'); }; b.ondragleave = () => b.classList.remove('over');
+      b.ondrop = e => { e.preventDefault(); const a = S.apps.find(x => x.id === dragId); if (a) { a.cat = id; save(); toast('“' + a.name + '” movida a ' + id); render(); } };
+    }
+    t.append(b);
+  };
+  mk('all', 'Todas'); mk('fav', '★ Favoritas'); S.cats.forEach(c => mk(c, c, true));
+  const add = el('button', 'tab ghost', '+ Categoría'); add.onclick = () => catModal(); t.append(add);
+}
+function catBar() {
+  const b = $('#catbar'); b.textContent = '';
+  if (!editing || !S.cats.includes(cat)) return;
+  const r = el('button', null, 'Renombrar “' + cat + '”'); r.onclick = () => catModal(cat);
+  const d = el('button', 'danger', 'Eliminar categoría'); d.onclick = () => ask('¿Eliminar la categoría “' + cat + '”? Sus aplicaciones se conservan sin categoría.', 'Eliminar', () => { S.apps.forEach(a => { if (a.cat === cat) a.cat = ''; }); S.cats = S.cats.filter(c => c !== cat); cat = 'all'; save(); render(); });
+  b.append('Editando categoría:', r, d);
+}
+function tile(a, i) {
+  const t = el('div', 'tile'); t.style.setProperty('--i', Math.min(i, 20)); t.draggable = true; t.title = a.url || 'Sin enlace';
+  const c = okColor(a.color), ic = el('div', 'icon', a.icon || a.name.slice(0, 1).toUpperCase());
+  ic.style.background = 'linear-gradient(145deg,' + c + ',' + shade(c) + ')';
+  const star = el('button', 'star' + (a.fav ? ' on' : ''), a.fav ? '★' : '☆'); star.title = 'Favorita';
+  star.onclick = e => { e.preventDefault(); e.stopPropagation(); a.fav = !a.fav; save(); render(); };
+  const del = el('button', 'del', '✕'); del.title = 'Eliminar';
+  del.onclick = e => { e.preventDefault(); e.stopPropagation(); ask('¿Eliminar “' + a.name + '”?', 'Eliminar', () => { S.apps = S.apps.filter(x => x.id !== a.id); save(); render(); toast('Aplicación eliminada'); }); };
+  const link = !editing && a.url, go = el(link ? 'a' : 'div', 'go');
+  if (link) { go.href = a.url; go.draggable = false; try { go.target = new URL(a.url, location.href).origin !== location.origin ? '_blank' : '_self'; } catch (e) { go.target = '_self'; } if (go.target === '_blank') go.rel = 'noopener'; }
+  else { go.tabIndex = 0; go.onclick = () => editing ? appModal(a) : openApp(a); go.onkeydown = e => { if (e.key === 'Enter') go.onclick(); }; }
+  go.append(ic, el('div', 'name', a.name)); t.append(go, star, del);
+  t.ondragstart = e => { dragId = a.id; t.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', a.id); };
+  t.ondragend = () => { t.classList.remove('drag'); dragId = null; };
+  t.ondragover = e => e.preventDefault();
+  t.ondrop = e => { e.preventDefault(); if (!dragId || dragId === a.id) return; const m = S.apps.splice(S.apps.findIndex(x => x.id === dragId), 1)[0]; S.apps.splice(S.apps.findIndex(x => x.id === a.id), 0, m); save(); render(); };
+  return t;
+}
+function openApp(a) {
+  if (!a.url) return toast('“' + a.name + '” no tiene enlace. Pulsa Editar y añade uno.');
+  try { if (new URL(a.url, location.href).origin !== location.origin) window.open(a.url, '_blank', 'noopener'); else location.href = a.url; } catch (e) { location.href = a.url; }
+}
+
+/* ---------- ventanas modales ---------- */
+const modal = $('#modal'), box = $('#box'); let mid = 0;
+function openModal(title, node) {
+  mid++; box.textContent = ''; box.append(el('h2', null, title), node); modal.hidden = false; requestAnimationFrame(() => modal.classList.add('show'));
+  const f = box.querySelector('input:not([type=checkbox]),textarea'); if (f) f.focus();
+}
+function closeModal() { const m = ++mid; modal.classList.remove('show'); setTimeout(() => { if (m === mid) { modal.hidden = true; box.textContent = ''; } }, 190); }
+modal.onclick = e => { if (e.target === modal) closeModal(); };
+function ask(msg, ok, fn) {
+  const w = el('div', 'form'), r = el('div', 'row'), y = el('button', 'danger', ok), n = el('button', null, 'Cancelar');
+  y.onclick = () => { closeModal(); fn(); }; n.onclick = closeModal; r.append(y, n); w.append(el('p', null, msg), r); openModal('Confirmar', w);
+}
+function appModal(a) {
+  const isNew = !a, d = a || { name: '', url: '', icon: '', color: COLORS[0], cat: S.cats.includes(cat) ? cat : '', fav: cat === 'fav' };
+  let col = okColor(d.color);
+  const f = el('form', 'form');
+  f.innerHTML = '<label>Nombre<input name="nm" required maxlength="30"></label><label>Enlace<input name="url" placeholder="https://…" inputmode="url"></label><label>Icono (emoji o letra)<input name="icon" maxlength="4"></label><div class="lbl">Color<div class="sw"></div></div><label>Categoría<select name="cat"></select></label><label class="chk"><input type="checkbox" name="fav"> Favorita</label><div class="row"></div>';
+  const F = f.elements; F.nm.value = d.name; F.url.value = d.url; F.icon.value = d.icon; F.fav.checked = d.fav;
+  const sel = F.cat; [['', 'Sin categoría']].concat(S.cats.map(c => [c, c])).forEach(([v, l]) => { const o = el('option', null, l); o.value = v; sel.append(o); }); sel.value = d.cat;
+  const sw = f.querySelector('.sw');
+  COLORS.forEach(c => { const b = el('button'); b.type = 'button'; b.style.background = c; if (c === col) b.className = 'on'; b.onclick = () => { col = c; sw.querySelectorAll('button').forEach(x => x.className = ''); b.className = 'on'; }; sw.append(b); });
+  const row = f.querySelector('.row'), ok = el('button', 'primary', isNew ? 'Añadir' : 'Guardar'); ok.type = 'submit';
+  const cancel = el('button', null, 'Cancelar'); cancel.type = 'button'; cancel.onclick = closeModal; row.append(ok, cancel);
+  if (!isNew) {
+    const mv = dir => { const l = visible(), t = l[l.indexOf(a) + dir]; if (!t) return toast('No se puede mover más'); const i = S.apps.indexOf(a), j = S.apps.indexOf(t); S.apps[i] = t; S.apps[j] = a; save(); render(); };
+    const l = el('button', null, '◀ Mover'), r = el('button', null, 'Mover ▶'), x = el('button', 'danger', 'Eliminar');
+    [l, r, x].forEach(b => b.type = 'button'); l.onclick = () => mv(-1); r.onclick = () => mv(1);
+    x.onclick = () => ask('¿Eliminar “' + a.name + '”?', 'Eliminar', () => { S.apps = S.apps.filter(z => z.id !== a.id); save(); render(); toast('Aplicación eliminada'); });
+    row.append(l, r, x);
+  }
+  f.onsubmit = e => {
+    e.preventDefault(); const url = fixUrl(F.url.value); if (url === null) return toast('El enlace no es válido');
+    const v = { name: F.nm.value.trim(), url, icon: F.icon.value.trim(), color: col, cat: sel.value, fav: F.fav.checked }; if (!v.name) return;
+    if (isNew) S.apps.push(Object.assign({ id: uid() }, v)); else Object.assign(a, v);
+    save(); render(); closeModal(); toast(isNew ? 'Aplicación añadida' : 'Cambios guardados');
+  };
+  openModal(isNew ? 'Nueva aplicación' : 'Editar aplicación', f);
+}
+function catModal(old) {
+  const f = el('form', 'form'); f.innerHTML = '<label>Nombre de la categoría<input name="n" required maxlength="20"></label><div class="row"></div>';
+  f.elements.n.value = old || ''; const ok = el('button', 'primary', old ? 'Guardar' : 'Crear'), c = el('button', null, 'Cancelar'); c.type = 'button'; c.onclick = closeModal; f.querySelector('.row').append(ok, c);
+  f.onsubmit = e => {
+    e.preventDefault(); const n = f.elements.n.value.trim(); if (!n) return;
+    if (n !== old && S.cats.some(x => x.toLowerCase() === n.toLowerCase())) return toast('Ya existe esa categoría');
+    if (old) { S.cats[S.cats.indexOf(old)] = n; S.apps.forEach(a => { if (a.cat === old) a.cat = n; }); } else S.cats.push(n);
+    cat = n; save(); render(); closeModal();
+  };
+  openModal(old ? 'Renombrar categoría' : 'Nueva categoría', f);
+}
+function dataModal() {
+  const w = el('div', 'form'), ta = el('textarea'), r = el('div', 'row'); ta.value = JSON.stringify(S, null, 1);
+  w.append(el('p', null, 'Copia este texto para guardar una copia de seguridad. Para restaurarla, pégala aquí y pulsa Importar.'), ta, r);
+  const cp = el('button', null, 'Copiar'), im = el('button', 'primary', 'Importar'), rs = el('button', 'danger', 'Restaurar inicio');
+  cp.onclick = () => { ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('Copiado')).catch(() => document.execCommand('copy')); } catch (e) { document.execCommand('copy'); } };
+  im.onclick = () => {
+    try {
+      const j = JSON.parse(ta.value); if (!Array.isArray(j.apps) || !Array.isArray(j.cats)) throw 0;
+      const cats = [...new Set(j.cats.map(c => String(c).slice(0, 20)).filter(Boolean))];
+      S = { theme: j.theme === 'dark' || j.theme === 'light' ? j.theme : null, cats, apps: j.apps.map(a => ({ id: String(a.id || uid()), name: String(a.name || 'App').slice(0, 30), url: fixUrl(a.url) || '', icon: String(a.icon || '').slice(0, 4), color: okColor(a.color), cat: cats.includes(a.cat) ? a.cat : '', fav: !!a.fav })) };
+      cat = 'all'; save(); applyTheme(); render(); closeModal(); toast('Datos importados');
+    } catch (e) { toast('El texto no es una copia válida'); }
+  };
+  rs.onclick = () => ask('¿Volver al inicio con las cuatro aplicaciones originales? Se perderán tus cambios.', 'Restaurar', () => { S = seed(); cat = 'all'; save(); applyTheme(); render(); });
+  r.append(cp, im, rs); openModal('Copia de seguridad', w);
+}
+
+/* ---------- eventos globales ---------- */
+$('#bAdd').onclick = () => appModal();
+$('#bEdit').onclick = () => { editing = !editing; render(); };
+$('#bData').onclick = dataModal;
+$('#q').oninput = e => { q = e.target.value.trim().toLowerCase(); render(); };
+$('#q').onkeydown = e => { if (e.key === 'Enter' && !editing) { const a = visible()[0]; if (a) openApp(a); } };
+addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (e.key === '/' && !typing && modal.hidden) { e.preventDefault(); $('#q').focus(); }
+  if (e.key === 'Escape') { if (!modal.hidden) closeModal(); else if (editing) { editing = false; render(); } }
+});
+try { applyTheme(); render(); } catch (e) { document.body.prepend(el('div', null, 'No se ha podido iniciar el centro de aplicaciones: ' + (e && e.message) + ' ')); const b = el('button', 'primary', 'Borrar datos guardados y reintentar'); b.onclick = () => { try { localStorage.removeItem(KEY); } catch (x) {} location.reload(); }; document.body.prepend(b); }
+})();
+</script>
+</body>
+</html>

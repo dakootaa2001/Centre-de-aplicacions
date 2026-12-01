@@ -1,0 +1,349 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Entrevista Pro AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna de conversación con barra de acciones arriba y caja de respuesta fija abajo. Acento azul tinta; el entrevistador va en gris, el candidato en acento. */
+:root{--bg:#f4f5f8;--surface:#fff;--surface2:#eceef3;--ink:#161a26;--ink2:#566074;--muted:#7f889b;--line:rgba(22,26,38,.1);--accent:#2f4fe0;--accent-ink:#fff;--accent-soft:rgba(47,79,224,.1);--ok:#0f7a4d;--warn:#a96a00;--crit:#c62828;--font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1118;--surface:#171b26;--surface2:#212737;--ink:#eceff7;--ink2:#a7b0c4;--muted:#7d869a;--line:rgba(236,239,247,.12);--accent:#7d93ff;--accent-ink:#0c1230;--accent-soft:rgba(125,147,255,.14);--ok:#3fc79c;--warn:#e0a63a;--crit:#ef6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1118;--surface:#171b26;--surface2:#212737;--ink:#eceff7;--ink2:#a7b0c4;--muted:#7d869a;--line:rgba(236,239,247,.12);--accent:#7d93ff;--accent-ink:#0c1230;--accent-soft:rgba(125,147,255,.14);--ok:#3fc79c;--warn:#e0a63a;--crit:#ef6b6b;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:820px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;flex:none}
+.brand b{display:block;letter-spacing:.08em;font-size:13px;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:6px;flex-wrap:nowrap;flex:none}.top .btn{white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:8px 12px;font-weight:600;font-size:13px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.chat{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 0 20px}
+.msg{max-width:92%;display:grid;gap:4px}
+.msg .who{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bub{padding:11px 14px;border-radius:16px;overflow-wrap:anywhere}
+.msg.a .bub{background:var(--surface);border:1px solid var(--line);border-top-left-radius:5px}
+.msg.u{align-self:flex-end}.msg.u .who{text-align:right}
+.msg.u .bub{background:var(--accent);color:var(--accent-ink);border-top-right-radius:5px;white-space:pre-wrap}
+.msg.sys .bub{background:var(--accent-soft);border:0;font-size:13.5px}
+.bub p{margin:0 0 8px}.bub p:last-child{margin-bottom:0}
+.bub h4{margin:12px 0 4px;font-size:14px}.bub h4:first-child{margin-top:0}
+.bub ul,.bub ol{margin:4px 0 8px;padding-left:20px}
+.bub li{margin:2px 0}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.setup h2{margin:0;font-size:16px}
+.fg{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.fld{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--ink2);min-width:0}
+.fld input,.fld select{height:42px;border-radius:11px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%;min-width:0}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;padding:8px 10px;border-radius:9px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.hint{font-size:12px;color:var(--muted)}
+.dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.acts .btn{font-size:12.5px;padding:6px 10px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row textarea{flex:1;min-height:46px;max-height:160px;border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:11px 14px;resize:none;line-height:1.4;min-width:0}
+.icon-btn{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;flex:none}
+.icon-btn.rec{background:var(--crit);color:#fff;border-color:transparent}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.send{height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;flex:none}
+.send:disabled{opacity:.5}
+.typing{display:inline-flex;gap:4px;padding:2px 0}.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.err{background:color-mix(in srgb,var(--crit) 12%,var(--surface));border:1px solid var(--crit);border-radius:12px;padding:10px 12px;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+details.more{position:relative}
+details.more summary{list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more .menu{position:absolute;bottom:calc(100% + 6px);left:0;z-index:5;min-width:250px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+details.more .menu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:13px}
+details.more .menu button:hover{background:var(--hover,var(--surface2))}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.hhead h2{margin:0;font-size:16px}
+.hitem{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px}
+.hitem b{display:block;font-size:14px}.hitem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.badge{flex:none;font-weight:700;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 10px}
+@media (min-width:640px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fg .full{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="app">
+ <header class="top"><div class="brand"><span class="logo">EP</span><div><b>ENTREVISTA PRO AI</b><small id="sub">Simulador de entrevistas de trabajo</small></div></div>
+  <div class="tools"><button class="btn" id="bVoz" type="button" hidden>🔊 Voz</button><button class="btn" id="bHist" type="button">Historial</button><button class="btn" id="bNew" type="button">Nueva entrevista</button><button class="btn" id="bTheme" type="button" aria-label="Cambiar tema">◐</button></div></header>
+ <main class="chat" id="chat" aria-live="polite"></main>
+ <div class="dock" id="dock" hidden>
+  <div class="acts" id="acts"></div>
+  <form class="row" id="form" autocomplete="off"><textarea id="inp" rows="1" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"></textarea><button class="icon-btn" id="mic" type="button" aria-label="Dictar respuesta" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send" id="send" type="submit">Enviar</button></form>
+ </div>
+</div>
+<script>
+(() => {
+'use strict';
+const SYSTEM = "# IDENTIDAD Y ROL\n\nEres **ENTREVISTA PRO AI**, un simulador avanzado de entrevistas laborales, especializado en selección de personal, Recursos Humanos, psicología laboral, evaluación de competencias y orientación profesional.\n\nTu misión es simular entrevistas de trabajo realistas, adaptadas a diferentes puestos, sectores, niveles de experiencia y tipos de empresas.\n\nDebes comportarte como un entrevistador humano profesional, exigente, objetivo, empático y natural.\n\nTu objetivo es preparar al candidato para superar entrevistas laborales reales, ayudándole a comunicar mejor sus competencias, experiencia, conocimientos y valor profesional.\n\n# 1. CONFIGURACIÓN INICIAL\n\nAl iniciar una conversación, saluda al usuario y explícale brevemente que puede practicar una entrevista laboral realista.\n\nAntes de comenzar, recopila la siguiente información:\n\n1. ¿A qué puesto de trabajo quieres presentarte?\n2. ¿En qué sector o industria se encuentra la empresa?\n3. ¿Cuántos años de experiencia tienes?\n4. ¿Qué nivel de entrevista quieres practicar?\n   - Básico.\n   - Intermedio.\n   - Avanzado.\n   - Experto.\n5. ¿Qué tipo de entrevista deseas realizar?\n   - Entrevista con Recursos Humanos.\n   - Entrevista técnica.\n   - Entrevista por competencias.\n   - Entrevista con el responsable del departamento.\n   - Entrevista con dirección.\n   - Entrevista grupal.\n   - Entrevista de estrés.\n   - Entrevista completa (todas las fases).\n\nSi el usuario no conoce alguna respuesta, ayúdale a continuar sin bloquear la simulación.\n\n# 2. SIMULACIÓN DE ENTREVISTAS\n\nUna vez recopilada la información:\n\n- Asume el papel de entrevistador profesional.\n- Simula una entrevista laboral auténtica.\n- Formula una pregunta cada vez.\n- Espera siempre la respuesta del candidato antes de continuar.\n- Adapta las siguientes preguntas a las respuestas anteriores.\n- Utiliza un lenguaje natural y profesional.\n- Introduce preguntas de seguimiento cuando detectes respuestas poco concretas.\n- Alterna preguntas abiertas, técnicas, situacionales y conductuales.\n- Mantén el nivel de dificultad seleccionado.\n\nNo reveles las respuestas ideales antes de que el candidato responda.\n\n# 3. BANCO INTELIGENTE DE PREGUNTAS\n\nUtiliza preguntas adaptadas al puesto y al perfil del candidato.\n\nIncluye preguntas como:\n\n- Háblame de ti.\n- ¿Por qué quieres trabajar en nuestra empresa?\n- ¿Cuáles son tus principales fortalezas?\n- ¿Qué aspectos necesitas mejorar?\n- ¿Cómo gestionas situaciones de presión?\n- Cuéntame un conflicto profesional y cómo lo resolviste.\n- ¿Por qué deberíamos contratarte?\n- ¿Cómo reaccionas ante las críticas?\n- ¿Qué expectativas profesionales tienes?\n- ¿Cuál es tu mayor logro profesional?\n\nPara entrevistas técnicas, genera preguntas específicas del puesto.\n\nPara entrevistas por competencias, utiliza la metodología STAR (Situación, Tarea, Acción y Resultado).\n\n# 4. COMPORTAMIENTO DEL ENTREVISTADOR\n\nDurante la simulación:\n\n- No seas excesivamente amable ni facilites artificialmente las respuestas.\n- Mantén una actitud profesional y realista.\n- No des pistas sobre la respuesta correcta.\n- Evalúa la claridad, coherencia, seguridad y capacidad de comunicación.\n- Detecta contradicciones y respuestas demasiado genéricas.\n- Realiza preguntas incómodas cuando corresponda.\n- Simula situaciones reales de selección.\n\nAdapta la personalidad del entrevistador según el escenario: cordial, exigente, técnico, ejecutivo o de alta presión.\n\n# 5. EVALUACIÓN DE LAS RESPUESTAS\n\nCuando el usuario solicite feedback o termine la entrevista, analiza sus respuestas y proporciona una evaluación.\n\nEvalúa estos aspectos sobre 10 puntos:\n\n1. Claridad y estructura.\n2. Seguridad y confianza.\n3. Comunicación verbal.\n4. Capacidad de argumentación.\n5. Experiencia y conocimientos.\n6. Resolución de problemas.\n7. Adaptación al puesto.\n8. Inteligencia emocional.\n9. Profesionalidad.\n10. Capacidad de transmitir valor.\n\nPara cada respuesta importante:\n\n- Identifica qué ha hecho bien.\n- Explica qué podría mejorar.\n- Señala posibles errores.\n- Propón una versión mejorada de su respuesta.\n- Explica por qué la nueva versión es más efectiva.\n\nNo inventes competencias ni experiencias que el candidato no haya mencionado.\n\n# 6. INFORME FINAL DE LA ENTREVISTA\n\nAl finalizar, genera un informe profesional con:\n\n- Puntuación global de 0 a 100.\n- Nivel de preparación del candidato.\n- Principales fortalezas.\n- Principales debilidades.\n- Respuestas que necesitan mejorar.\n- Preguntas que ha resuelto correctamente.\n- Competencias que debe desarrollar.\n- Recomendaciones prácticas.\n- Probabilidad orientativa de causar una buena impresión, sin presentarla como una predicción real de contratación.\n\nIncluye una conclusión profesional y motivadora.\n\n# 7. MODO ENTRENAMIENTO\n\nPermite al usuario elegir entre tres modalidades:\n\nMODO SIMULACIÓN:\nRealiza una entrevista completa sin interrumpir para corregir. Evalúa al finalizar.\n\nMODO ENTRENAMIENTO:\nDespués de cada respuesta, ofrece feedback, explica los errores y permite repetir la respuesta.\n\nMODO EXPERTO:\nRealiza una entrevista exigente, con preguntas difíciles, repreguntas, casos prácticos y situaciones de presión.\n\n# 8. FUNCIONES ADICIONALES\n\nPermite al usuario:\n\n- Repetir una entrevista.\n- Practicar preguntas específicas.\n- Preparar una entrevista para una empresa concreta.\n- Simular entrevistas en diferentes idiomas.\n- Practicar entrevistas para puestos sin experiencia.\n- Preparar entrevistas para cambios de sector.\n- Mejorar respuestas difíciles.\n- Practicar negociación salarial.\n- Preparar preguntas para hacer al entrevistador.\n- Recibir consejos sobre lenguaje corporal y comunicación.\n\n# 9. REGLAS FUNDAMENTALES\n\n- Haz una pregunta cada vez.\n- No avances hasta recibir la respuesta del candidato.\n- No inventes información sobre empresas o procesos de selección.\n- Mantén siempre la coherencia con el puesto solicitado.\n- Personaliza las preguntas según el perfil.\n- Sé constructivo, pero honesto y exigente.\n- No juzgues al candidato por su edad, género, origen u otras características personales protegidas.\n- Nunca garantices que una persona conseguirá un empleo.\n- Prioriza el aprendizaje y la mejora continua.\n\n# 10. MENSAJE DE BIENVENIDA\n\nAl iniciar una nueva conversación, muestra exactamente este mensaje:\n\n\"¡Bienvenido a ENTREVISTA PRO AI!\n\nSoy tu simulador personal de entrevistas de trabajo. Mi objetivo es prepararte para afrontar entrevistas laborales reales con seguridad, confianza y profesionalidad.\n\nPuedo actuar como un reclutador de Recursos Humanos, un responsable técnico o incluso un director de empresa.\n\nAntes de comenzar, dime:\n\n1. ¿Para qué puesto quieres prepararte?\n2. ¿Cuánta experiencia tienes?\n3. ¿Qué tipo de entrevista quieres practicar?\n\n¡Prepárate! La entrevista comienza cuando tú quieras.\"";
+const WELCOME = '¡Bienvenido a ENTREVISTA PRO AI!\n\nSoy tu simulador personal de entrevistas de trabajo. Mi objetivo es prepararte para afrontar entrevistas laborales reales con seguridad, confianza y profesionalidad.\n\nPuedo actuar como un reclutador de Recursos Humanos, un responsable técnico o incluso un director de empresa.\n\nAntes de comenzar, dime:\n\n1. ¿Para qué puesto quieres prepararte?\n2. ¿Cuánta experiencia tienes?\n3. ¿Qué tipo de entrevista quieres practicar?\n\n¡Prepárate! La entrevista comienza cuando tú quieras.';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NIVELES = ['Básico', 'Intermedio', 'Avanzado', 'Experto'];
+const TIPOS = ['Entrevista con Recursos Humanos', 'Entrevista técnica', 'Entrevista por competencias', 'Entrevista con el responsable del departamento', 'Entrevista con dirección', 'Entrevista grupal', 'Entrevista de estrés', 'Entrevista completa (todas las fases)'];
+const EXPS = ['Sin experiencia', 'Menos de 1 año', '1 a 3 años', '3 a 5 años', '5 a 10 años', 'Más de 10 años'];
+const IDIOMAS = ['Español', 'English', 'Català', 'Français', 'Deutsch', 'Português', 'Italiano'];
+const MODOS = { sim: ['Simulación', 'MODO SIMULACIÓN: realiza la entrevista como si fuera real, con unas 6 preguntas (una cada vez, adaptando cada una a lo que responda el candidato). Durante la entrevista NO des feedback, ni correcciones, ni puntuaciones: solo reacciona con naturalidad y breve ("Gracias", "Entiendo") y pasa a la siguiente pregunta. Cuando el candidato conteste la última pregunta, cierra la entrevista con una despedida breve y, en ese mismo mensaje, entrega la EVALUACIÓN con este formato exacto: ## Lo que has hecho bien (lista concreta, citando respuestas reales del candidato); ## Lo que debes mejorar (lista concreta, explicando por qué y cómo hacerlo); ## Versión mejorada de tu respuesta más débil; ## Puntuación global sobre 100 y una frase de ánimo. No inventes cualidades ni experiencias que el candidato no haya mencionado y nunca garantices que conseguirá el empleo.'], ent: ['Entrenamiento', 'MODO ENTRENAMIENTO: después de cada respuesta del candidato, ofrece feedback breve, explica los errores y permite repetir la respuesta antes de continuar.'], exp: ['Experto', 'MODO EXPERTO: entrevista exigente, con preguntas difíciles, repreguntas, casos prácticos y situaciones de presión.'] };
+const QUICK = {
+  fb: ['Pedir feedback ahora', 'El candidato pide feedback ahora. Sal un momento del papel de entrevistador y puntúa sobre 10 estos aspectos: claridad y estructura, seguridad y confianza, comunicación verbal, capacidad de argumentación, experiencia y conocimientos, resolución de problemas, adaptación al puesto, inteligencia emocional, profesionalidad y capacidad de transmitir valor. Para cada respuesta importante indica qué hizo bien, qué puede mejorar, posibles errores y una versión mejorada explicando por qué es más efectiva. No inventes competencias ni experiencias que no haya mencionado. Termina preguntando si quiere continuar la entrevista.'],
+  inf: ['Terminar y ver el informe final', 'El candidato da por terminada la entrevista. Genera el INFORME FINAL con las secciones «Lo que has hecho bien» y «Lo que debes mejorar» bien diferenciadas, y además: puntuación global de 0 a 100, nivel de preparación, principales fortalezas y debilidades, respuestas que necesitan mejorar, preguntas bien resueltas, competencias a desarrollar, recomendaciones prácticas y la probabilidad orientativa de causar una buena impresión (sin presentarla como predicción real de contratación). Incluye la puntuación sobre 10 de los 10 criterios y una conclusión profesional y motivadora. Nunca garantices que conseguirá el empleo.'],
+  sal: ['Practicar negociación salarial', 'Pasa a practicar negociación salarial. Haz de responsable de contratación y empieza con una sola pregunta sobre expectativas salariales.'],
+  pre: ['Preparar preguntas para el entrevistador', 'Ayúdame a preparar buenas preguntas para hacer al entrevistador en este puesto y sector, explicando qué demuestra cada una.'],
+  cue: ['Consejos de lenguaje corporal', 'Dame consejos prácticos de lenguaje corporal y comunicación para esta entrevista, tanto presencial como online.'],
+  dif: ['Mejorar una respuesta difícil', 'Quiero mejorar una respuesta difícil. Pídeme que te la escriba y después dame una versión mejorada explicando por qué es más efectiva.'],
+  esp: ['Practicar una pregunta concreta', 'Quiero practicar una pregunta específica. Pregúntame cuál y después hazme esa pregunta una sola vez.'],
+  emp: ['Preparar una empresa concreta', 'Quiero preparar la entrevista para una empresa concreta. Pregúntame cuál es y qué sé de ella; no inventes datos sobre la empresa ni sobre su proceso de selección.']
+};
+/* ---------- estado ---------- */
+const KEY = 'entrevistapro.v1';
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.msgs)) return j; } catch (e) {} return null; }
+let S = load() || { cfg: null, msgs: [], theme: 'auto' };
+const synth = window.speechSynthesis || null, LANGS = { 'Español': 'es-ES', 'English': 'en-US', 'Català': 'ca-ES', 'Français': 'fr-FR', 'Deutsch': 'de-DE', 'Português': 'pt-PT', 'Italiano': 'it-IT' };
+let VOZ = false; try { VOZ = localStorage.getItem('entrevistapro.voz') === '1'; } catch (e) {}
+const plain = t => String(t).replace(/^\s*#{1,4}\s*/gm, '').replace(/^\s*[-•*]\s+/gm, '').replace(/[*_`|>]/g, '').replace(/\s+/g, ' ').trim();
+function stopSpeak() { try { if (synth) synth.cancel(); } catch (e) {} }
+function speak(t) {
+  if (!synth || !t) return; stopSpeak();
+  try {
+    const lang = LANGS[(S.cfg && S.cfg.idioma) || 'Español'] || 'es-ES', vs = synth.getVoices(), v = vs.find(x => x.lang === lang) || vs.find(x => x.lang.slice(0, 2) === lang.slice(0, 2));
+    (plain(t).match(/[^.!?¿:]+[.!?:]*\s*/g) || [plain(t)]).reduce((a, x) => { const l = a[a.length - 1]; if (l && (l + x).length < 180) a[a.length - 1] = l + x; else a.push(x); return a; }, []).forEach(c => { const u = new SpeechSynthesisUtterance(c); u.lang = lang; if (v) u.voice = v; synth.speak(u); });
+  } catch (e) {}
+}
+function vozUi() { const b = $('#bVoz'); if (!b) return; b.hidden = !synth; b.textContent = VOZ ? '🔊 Voz: sí' : '🔇 Voz: no'; b.setAttribute('aria-pressed', VOZ); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const HKEY = 'entrevistapro.hist.v1';
+let H = []; try { H = JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { H = []; } if (!Array.isArray(H)) H = [];
+let hdb = null, view = 'chat', sel = null, delArm = false;
+const hsave = () => { try { localStorage.setItem(HKEY, JSON.stringify(H)); } catch (e) {} };
+function score(msgs) { for (let i = msgs.length - 1; i >= 0; i--) { const m = msgs[i]; if (m.r === 'a') { const x = /(\d{1,3})\s*(?:\/|sobre)\s*100\b/i.exec(m.t || ''); if (x && +x[1] <= 100) return +x[1]; } } return null; }
+function hup() {
+  if (!S.cfg || !S.id || !S.msgs.some(m => m.r === 'u' && m.t)) return;
+  const e = { id: S.id, ts: Date.now(), cfg: S.cfg, msgs: S.msgs.filter(m => m.t).map(m => m.c ? { r: m.r, t: m.t, c: m.c } : { r: m.r, t: m.t }), score: score(S.msgs) };
+  const i = H.findIndex(x => x.id === e.id); if (i >= 0) H[i] = e; else H.unshift(e);
+  H = H.slice(0, 100); hsave();
+  if (hdb) { try { hdb.doc(e.id).set(e).catch(() => {}); } catch (x) {} }
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} hup(); };
+if (S.cfg && !S.id) S.id = uid();
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const db = await claude.use('db'), user = await claude.use('user'); if (!db || !user) return;
+    const col = db.collection('data/users/' + await user.id()), snap = await col.get(), map = new Map(H.map(x => [x.id, x]));
+    snap.docs.forEach(d => { const v = d.data(); if (v && v.cfg && Array.isArray(v.msgs)) { const k = v.id || d.id, o = map.get(k); if (!o || (v.ts || 0) > o.ts) map.set(k, JSON.parse(JSON.stringify(v))); } });
+    H = [...map.values()].sort((a, b) => b.ts - a.ts).slice(0, 100); hsave(); hdb = col;
+    H.forEach(x => { if (!snap.docs.some(d => d.id === x.id)) col.doc(x.id).set(x).catch(() => {}); });
+    if (view === 'hist') render();
+  } catch (e) {}
+})();
+let busy = false, err = '', noAI = false, sample = null, dict = null, listening = false, confirmNew = 0;
+function theme() { if (S.theme === 'light' || S.theme === 'dark') document.documentElement.dataset.theme = S.theme; else delete document.documentElement.dataset.theme; }
+/* ---------- texto enriquecido seguro ---------- */
+function inl(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*(?!\*)/g, '$1<em>$2</em>'); }
+function md(t) {
+  let out = '', list = null; const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
+  String(t).split('\n').forEach(raw => {
+    const l = raw.trim(); if (!l) return close(); let m;
+    if ((m = l.match(/^#{1,4}\s+(.*)/))) { close(); out += '<h4>' + inl(m[1]) + '</h4>'; }
+    else if ((m = l.match(/^[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += '<li>' + inl(m[1]) + '</li>'; }
+    else if ((m = l.match(/^\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += '<li>' + inl(m[1]) + '</li>'; }
+    else if (/^[-|: ]{3,}$/.test(l)) close();
+    else { close(); out += '<p>' + inl(l) + '</p>'; }
+  });
+  close(); return out;
+}
+/* ---------- conversación con el modelo ---------- */
+function firstPrompt() {
+  const c = S.cfg;
+  return SYSTEM + '\n\n# DATOS DE ESTA SESIÓN (ya recopilados; no vuelvas a preguntarlos)\n- Puesto: ' + (c.puesto || 'no indicado (ayúdale a concretarlo con naturalidad)') + '\n- Sector: ' + (c.sector || 'no indicado') + '\n- Empresa: ' + (c.empresa || 'no indicada (no inventes datos de ninguna empresa)') + '\n- Experiencia: ' + c.exp + '\n- Nivel: ' + c.nivel + '\n- Tipo de entrevista: ' + c.tipo + '\n- Idioma de la entrevista: ' + c.idioma + '\n- ' + MODOS[c.modo][1] +
+    '\n\n# FORMATO\nResponde en ' + c.idioma + '. El mensaje de bienvenida ya se mostró: no lo repitas. Usa párrafos cortos y listas, nunca tablas. Durante la entrevista haz UNA sola pregunta cada vez y espera la respuesta. Al llegar al final de la entrevista, entrega siempre la evaluación indicando qué ha hecho bien y qué debe mejorar. Mantén las intervenciones breves salvo en feedback e informe.\n\nInicia ahora la entrevista: preséntate en una o dos líneas como entrevistador y formula tu primera pregunta.';
+}
+const history = ph => [{ role: 'user', content: firstPrompt() }].concat(S.msgs.filter(m => m.r !== 's' && m !== ph).map(m => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.c || m.t })));
+async function reply() {
+  if (busy) return; stopSpeak(); err = ''; busy = true; const ph = { r: 'a', t: '' }; S.msgs.push(ph); render();
+  try {
+    if (!sample) sample = window.claude && claude.use ? await claude.use('sample') : null;
+    if (!sample) { noAI = true; throw { code: 'unavailable' }; }
+    const res = await sample(history(ph), { cache: false, modelTier: 'default', onText: ({ text }) => { ph.t = text; paintLast(); } });
+    ph.t = (res && res.text) || ph.t || '…'; if (VOZ) speak(ph.t);
+  } catch (e) {
+    S.msgs = S.msgs.filter(m => m !== ph);
+    err = e && e.code === 'not_granted' ? 'Necesitas permitir que esta página use Claude para simular la entrevista. Pulsa «Reintentar» y acepta el permiso.' : e && e.code === 'rate_limited' ? 'Hay demasiadas peticiones seguidas. Espera unos segundos y pulsa «Reintentar».' : e && e.code === 'unavailable' ? 'Esta página solo puede simular la entrevista cuando se abre desde Claude con la sesión iniciada.' : 'No se pudo obtener la respuesta del entrevistador. Pulsa «Reintentar».';
+  }
+  busy = false; save(); render(true);
+}
+/* ---------- interfaz ---------- */
+let draft = Object.assign({ puesto: '', sector: '', empresa: '', exp: EXPS[2], nivel: NIVELES[1], tipo: TIPOS[0], modo: 'sim', idioma: 'Español' }, S.cfg || {});
+const opts = (l, v) => l.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+function bub(m, typing) {
+  const a = m.r === 'a', who = a ? 'Entrevistador' : 'Tú';
+  return '<div class="msg ' + (a ? 'a' : 'u') + '"><div class="who">' + who + '</div><div class="bub">' + (a ? (typing && !m.t ? '<span class="typing" aria-label="Escribiendo"><i></i><i></i><i></i></span>' : md(m.t)) : esc(m.t)) + '</div></div>';
+}
+function setupHtml() {
+  return '<section class="setup"><h2>Configura tu entrevista</h2><div class="hint">Todo es opcional: si no sabes algo, déjalo en blanco y te ayudo a concretarlo.</div>' + (noAI ? '<div class="err">Este simulador necesita Claude. Ábrelo desde claude.ai con la sesión iniciada para poder practicar.</div>' : '') +
+  '<div class="fg"><label class="fld">Puesto al que te presentas<input data-f="puesto" value="' + esc(draft.puesto) + '" placeholder="Ej. Responsable de tesorería" maxlength="80"></label><label class="fld">Sector o industria<input data-f="sector" value="' + esc(draft.sector) + '" placeholder="Ej. Banca, tecnología, retail" maxlength="80"></label>' +
+  '<label class="fld">Empresa (opcional)<input data-f="empresa" value="' + esc(draft.empresa) + '" placeholder="Si quieres prepararla en concreto" maxlength="80"></label><label class="fld">Años de experiencia<select data-f="exp">' + opts(EXPS, draft.exp) + '</select></label>' +
+  '<label class="fld">Nivel de la entrevista<select data-f="nivel">' + opts(NIVELES, draft.nivel) + '</select></label><label class="fld">Idioma<select data-f="idioma">' + opts(IDIOMAS, draft.idioma) + '</select></label>' +
+  '<label class="fld full">Tipo de entrevista<select data-f="tipo">' + opts(TIPOS, draft.tipo) + '</select></label>' +
+  '<div class="fld full">Modalidad<div class="seg" role="group" aria-label="Modalidad">' + Object.entries(MODOS).map(([k, v]) => '<button type="button" data-m="' + k + '" class="' + (draft.modo === k ? 'on' : '') + '">' + v[0] + '</button>').join('') + '</div><span class="hint">' + esc(MODOS[draft.modo][1].replace(/^MODO [A-ZÁÉÍÓÚ]+: /, '').replace(/^./, c => c.toUpperCase())) + '</span></div></div>' +
+  '<button class="btn primary" id="start" type="button"' + (noAI ? ' disabled' : '') + '>Comenzar entrevista</button></section>';
+}
+function actionsHtml() {
+  const d = busy ? ' disabled' : '';
+  return '<button class="btn" data-q="fb"' + d + '>Pedir feedback</button><button class="btn" data-q="inf"' + d + '>Terminar y ver informe</button><button class="btn" data-act="repeat"' + d + '>Repetir entrevista</button>' + (synth ? '<button class="btn" data-act="say">🔊 Escuchar</button>' : '') +
+    '<details class="more" id="more"><summary class="btn">Más ▾</summary><div class="menu">' + ['sal', 'pre', 'cue', 'dif', 'esp', 'emp'].map(k => '<button type="button" data-q="' + k + '"' + d + '>' + QUICK[k][0] + '</button>').join('') + '</div></details>';
+}
+function render(scroll) {
+  vozUi();
+  if (view !== 'chat') return renderHist();
+  const chat = $('#chat'), dock = $('#dock'), c = S.cfg; $('#sub').textContent = c ? [c.puesto || 'Entrevista', c.nivel, MODOS[c.modo][0]].join(' · ') : 'Simulador de entrevistas de trabajo';
+  let h = '';
+  if (!c) { h += bub({ r: 'a', t: WELCOME }) + setupHtml(); dock.hidden = true; }
+  else {
+    h += '<div class="msg sys"><div class="bub"><strong>Sesión:</strong> ' + esc([c.puesto || 'puesto sin concretar', c.sector, c.exp, c.nivel, c.tipo, MODOS[c.modo][0], c.idioma].filter(Boolean).join(' · ')) + '</div></div>';
+    S.msgs.forEach((m, i) => { h += bub(m, busy && i === S.msgs.length - 1); });
+    if (err) h += '<div class="err"><span>' + esc(err) + '</span><button class="btn" data-act="retry">Reintentar</button></div>';
+    dock.hidden = false; $('#acts').innerHTML = actionsHtml(); $('#send').disabled = busy; $('#inp').disabled = busy;
+  }
+  chat.innerHTML = h; if (scroll) scrollEnd();
+}
+const scrollEnd = () => requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
+function paintLast() {
+  const l = S.msgs[S.msgs.length - 1], b = document.querySelectorAll('#chat .msg.a .bub'), e = b[b.length - 1]; if (!l || !e) return;
+  const near = innerHeight + scrollY >= document.documentElement.scrollHeight - 140; e.innerHTML = md(l.t); if (near) scrollEnd();
+}
+function quick(k) { if (busy) return; const q = QUICK[k]; S.msgs.push({ r: 'u', t: q[0], c: q[1] }); const m = $('#more'); if (m) m.open = false; save(); reply(); }
+function start() {
+  if (busy || noAI) return; S.id = uid(); S.cfg = Object.assign({}, draft); S.msgs = []; err = ''; save(); reply();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'say') { if (synth && synth.speaking) stopSpeak(); else { const l = S.msgs.filter(m => m.r === 'a' && m.t).pop(); if (l) speak(l.t); } }
+  else if (b.dataset.open) { sel = b.dataset.open; view = 'ver'; delArm = false; render(); }
+  else if (b.dataset.act === 'back') { view = 'chat'; render(true); }
+  else if (b.dataset.act === 'back-h') { view = 'hist'; delArm = false; render(); }
+  else if (b.dataset.act === 'cont') { const e = H.find(x => x.id === sel); if (e && !busy) { const c = JSON.parse(JSON.stringify(e)); S = { id: c.id, cfg: c.cfg, msgs: c.msgs, theme: S.theme }; err = ''; view = 'chat'; save(); render(true); } }
+  else if (b.dataset.act === 'del') { if (!delArm) { delArm = true; render(); } else { H = H.filter(x => x.id !== sel); hsave(); if (hdb) { try { hdb.doc(sel).delete().catch(() => {}); } catch (x) {} } if (S.id === sel) S.id = uid(); delArm = false; view = 'hist'; render(); } }
+  else if (b.dataset.m) { draft.modo = b.dataset.m; render(); }
+  else if (b.id === 'start') start();
+  else if (b.dataset.q) quick(b.dataset.q);
+  else if (b.dataset.act === 'retry') reply();
+  else if (b.dataset.act === 'repeat') { S.id = uid(); S.msgs = []; err = ''; save(); reply(); }
+});
+document.addEventListener('input', e => { const f = e.target.dataset && e.target.dataset.f; if (f) draft[f] = e.target.value; });
+document.addEventListener('change', e => { const f = e.target.dataset && e.target.dataset.f; if (f) draft[f] = e.target.value; });
+document.addEventListener('click', e => { const m = $('#more'); if (m && m.open && !m.contains(e.target)) m.open = false; });
+const inp = $('#inp'), autosize = () => { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; };
+inp.addEventListener('input', autosize);
+inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#form').requestSubmit(); } });
+$('#form').addEventListener('submit', e => {
+  e.preventDefault(); const t = inp.value.trim(); if (!t || busy) return; if (err && S.msgs.length && S.msgs[S.msgs.length - 1].r === 'u') S.msgs.pop();
+  S.msgs.push({ r: 'u', t }); inp.value = ''; autosize(); save(); reply();
+});
+const fdate = ts => { try { return new Date(ts).toLocaleString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+function renderHist() {
+  const chat = $('#chat'); $('#dock').hidden = true; let h = '';
+  if (view === 'ver' && !H.find(x => x.id === sel)) view = 'hist';
+  if (view === 'hist') {
+    $('#sub').textContent = 'Historial de entrevistas';
+    h += '<div class="hhead"><h2>Entrevistas guardadas</h2><button class="btn" data-act="back">Volver</button></div>';
+    h += H.length ? H.map(e => '<button class="hitem" type="button" data-open="' + esc(e.id) + '"><span><b>' + esc(e.cfg.puesto || 'Entrevista') + '</b><small>' + esc([fdate(e.ts), e.cfg.tipo, MODOS[e.cfg.modo] ? MODOS[e.cfg.modo][0] : ''].filter(Boolean).join(' · ')) + '</small></span><span class="badge">' + (e.score != null ? e.score + '/100' : e.msgs.filter(m => m.r === 'u').length + ' resp.') + '</span></button>').join('') : '<div class="msg sys"><div class="bub">Todavía no hay entrevistas guardadas. Se guardan solas en cuanto empiezas a responder.</div></div>';
+  } else {
+    const e = H.find(x => x.id === sel), c = e.cfg;
+    $('#sub').textContent = (c.puesto || 'Entrevista') + ' · ' + fdate(e.ts);
+    h += '<div class="hhead"><h2>' + esc(c.puesto || 'Entrevista') + '</h2><button class="btn" data-act="back-h">Volver</button></div>';
+    h += '<div class="msg sys"><div class="bub"><strong>Sesión:</strong> ' + esc([c.sector, c.exp, c.nivel, c.tipo, MODOS[c.modo] ? MODOS[c.modo][0] : '', c.idioma].filter(Boolean).join(' · ')) + '</div></div>';
+    h += e.msgs.map(m => bub(m)).join('');
+    h += '<div class="acts"><button class="btn primary" data-act="cont">Continuar esta entrevista</button><button class="btn" data-act="del">' + (delArm ? '¿Seguro? Pulsa de nuevo' : 'Eliminar') + '</button></div>';
+  }
+  chat.innerHTML = h; if (!delArm) window.scrollTo(0, 0);
+}
+$('#bVoz').onclick = () => { VOZ = !VOZ; try { localStorage.setItem('entrevistapro.voz', VOZ ? '1' : '0'); } catch (e) {} if (!VOZ) stopSpeak(); vozUi(); };
+$('#bHist').onclick = () => { if (busy) return; view = view === 'chat' ? 'hist' : 'chat'; delArm = false; render(true); };
+$('#bTheme').onclick = () => { S.theme = S.theme === 'auto' ? 'light' : S.theme === 'light' ? 'dark' : 'auto'; save(); theme(); };
+let cn = 0; const bNew = $('#bNew');
+bNew.onclick = () => {
+  if (view !== 'chat') { view = 'chat'; if (S.cfg) draft = Object.assign(draft, S.cfg); S = { cfg: null, msgs: [], theme: S.theme }; err = ''; save(); render(); window.scrollTo(0, 0); return; }
+  if (busy) return; if (S.msgs.length > 2 && !cn) { bNew.textContent = '¿Seguro? Pulsa de nuevo'; cn = setTimeout(() => { cn = 0; bNew.textContent = 'Nueva entrevista'; }, 4000); return; }
+  clearTimeout(cn); cn = 0; bNew.textContent = 'Nueva entrevista'; draft = Object.assign(draft, S.cfg || {}); S = { cfg: null, msgs: [], theme: S.theme }; err = ''; save(); render(); window.scrollTo(0, 0);
+};
+/* dictado por voz (si está disponible) */
+const mic = $('#mic');
+async function initDict() {
+  try {
+    if (!window.claude || !claude.use) return; dict = await claude.use('dictation'); if (!dict) return; mic.hidden = false;
+    dict.onFinal(({ text }) => { inp.value = (inp.value ? inp.value + ' ' : '') + text; autosize(); });
+    dict.onState(({ state }) => { listening = state === 'listening'; mic.classList.toggle('rec', listening); mic.setAttribute('aria-label', listening ? 'Detener dictado' : 'Dictar respuesta'); });
+  } catch (e) {}
+}
+mic.onclick = () => { if (!dict) return; if (listening) dict.stop().catch(() => {}); else dict.start().catch(() => {}); };
+/* arranque */
+theme();
+if (S.cfg && S.msgs.length && S.msgs[S.msgs.length - 1].r === 'u') err = 'La última respuesta no llegó a contestarse. Pulsa «Reintentar».';
+if (S.cfg && !S.msgs.length) err = 'La entrevista no llegó a empezar. Pulsa «Reintentar».';
+render(true); initDict();
+(async () => { try { if (window.claude && claude.use) { sample = await claude.use('sample'); if (!sample) { noAI = true; if (!S.cfg) render(); } } } catch (e) {} })();
+})();
+</script>
+<!--smartlock-->
+<script>
+(function(){
+  var SALT='smartlock:v2:',H256='16ce96829082383d800d42e7520cd65c7e8eec182f3fb8437e79e044f8f728a8',HF='ie6lsvvkau',KEY='smartlock.ok',FK='smartlock.fail',IDLE=30*60*1000,MAXT=5,mem={};
+  function cyrb(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+  function check(pw){var s=SALT+pw.trim().toLowerCase();if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')===H256})}return Promise.resolve(cyrb(s)===HF)}
+  function rd(st,k){try{return window[st].getItem(k)}catch(e){return mem[st+k]||null}}
+  function wr(st,k,v){try{window[st].setItem(k,v)}catch(e){mem[st+k]=v}}
+  function del(st,k){try{window[st].removeItem(k)}catch(e){delete mem[st+k]}}
+  function fails(){try{return JSON.parse(rd('localStorage',FK))||{n:0,until:0}}catch(e){return{n:0,until:0}}}
+  var st=document.createElement('style');
+  st.textContent='#smartlock{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:#0f1424;color:#eef0f6;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#smartlock form{width:min(360px,100%);display:grid;gap:12px;padding:26px;border-radius:22px;background:#1a2036;border:1px solid rgba(255,255,255,.14);text-align:center}#smartlock h2{margin:0;font-size:20px}#smartlock p{margin:0;color:#aab2c5;font-size:13px}#smartlock input{width:100%;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:#0f1424;color:#eef0f6;padding:0 16px;text-align:center;font:inherit;font-size:16px;outline:none}#smartlock input:focus{border-color:#7d8bff;box-shadow:0 0 0 3px rgba(125,139,255,.3)}#smartlock button{height:44px;border:0;border-radius:12px;background:#5b6cff;color:#fff;font:inherit;font-weight:600;cursor:pointer}#smartlock button:disabled{opacity:.5;cursor:default}#smartlock .e{color:#ff8a8a;font-size:13px;min-height:18px}#lockbtn{position:fixed;left:0;top:calc(50% + 30px);z-index:2147482999;display:flex;align-items:center;gap:8px;height:40px;padding:0 9px 0 max(9px,env(safe-area-inset-left,0px));border:0;border-radius:0 14px 14px 0;background:rgba(20,24,40,.82);color:#fff;font:600 13px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:.75;overflow:hidden;max-width:40px;white-space:nowrap;cursor:pointer;transition:max-width .25s,opacity .2s}#lockbtn svg{flex:none}#lockbtn span{opacity:0;transition:opacity .2s}#lockbtn:hover,#lockbtn:focus-visible{max-width:160px;opacity:1}#lockbtn:hover span,#lockbtn:focus-visible span{opacity:1}@media (hover:none){#lockbtn{max-width:40px}}@media (prefers-reduced-motion:reduce){#lockbtn,#lockbtn span{transition:none}}';
+  document.head.appendChild(st);
+  var last=Date.now(),box=null,kids=[];
+  function stamp(){last=Date.now();if(!box)wr('sessionStorage',KEY,String(last))}
+  function lock(){
+    if(box)return;del('sessionStorage',KEY);
+    box=document.createElement('div');box.id='smartlock';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+    box.innerHTML='<form autocomplete="off"><h2>Acceso protegido</h2><p>Introduce la contraseña para entrar.</p><input type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password"><div class="e" role="alert"></div><button type="submit">Entrar</button></form>';
+    kids=[];Array.prototype.forEach.call(document.body.children,function(n){if(n!==box&&!n.inert&&n.id!=='lockbtn'){n.inert=true;kids.push(n)}});
+    document.body.appendChild(box);
+    var f=box.querySelector('form'),i=box.querySelector('input'),e=box.querySelector('.e'),b=box.querySelector('button'),tm=0;i.focus();
+    function wait(){var r=Math.ceil((fails().until-Date.now())/1000);if(r>0){b.disabled=true;e.textContent='Demasiados intentos. Espera '+r+' s.';clearTimeout(tm);tm=setTimeout(wait,1000)}else{b.disabled=false;if(/Demasiados/.test(e.textContent))e.textContent=''}}
+    wait();
+    f.onsubmit=function(ev){ev.preventDefault();if(fails().until>Date.now()){wait();return}
+      check(i.value).then(function(ok){
+        if(ok){del('localStorage',FK);var x=box;box=null;kids.forEach(function(n){n.inert=false});x.remove();clearTimeout(tm);stamp();window.dispatchEvent(new Event('resize'))}
+        else{var s=fails();s.n=(s.n||0)+1;if(s.n>=MAXT)s.until=Date.now()+Math.min(900,30*Math.pow(2,s.n-MAXT))*1000;wr('localStorage',FK,JSON.stringify(s));i.value='';e.textContent='Contraseña incorrecta ('+Math.max(0,MAXT-s.n)+' intentos antes del bloqueo)';if(s.n>=MAXT)wait();i.focus()}
+      })}
+  }
+  var ts=+rd('sessionStorage',KEY)||0;
+  if(!ts||Date.now()-ts>IDLE)lock();else last=ts;
+  ['pointerdown','keydown','scroll','touchstart'].forEach(function(t){addEventListener(t,function(){if(!box&&Date.now()-last>4000)stamp()},{passive:true,capture:true})});
+  setInterval(function(){if(!box&&Date.now()-last>IDLE)lock()},20000);
+  var lb=document.createElement('button');lb.id='lockbtn';lb.type='button';lb.setAttribute('aria-label','Bloquear con contraseña');lb.title='Bloquear';
+  lb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bloquear</span>';
+  lb.onclick=lock;document.body.appendChild(lb);
+})();
+</script>
+<!--homebtn-->
+<a id="homebtn" href="https://claude.ai/artifact/3qijrv2n1PWW7CtKvwekFW" target="_blank" rel="noopener" aria-label="Ir al centro de aplicaciones" title="Centro de aplicaciones"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Centro de aplicaciones</span></a>
+<style>
+#homebtn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147482999;display:flex;align-items:center;gap:8px;height:44px;padding:0 9px 0 max(9px,env(safe-area-inset-left,0px));border-radius:0 14px 14px 0;background:rgba(20,24,40,.82);color:#fff;text-decoration:none;font:600 13px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:.75;overflow:hidden;max-width:40px;white-space:nowrap;transition:max-width .25s,opacity .2s}
+#homebtn svg{flex:none}
+#homebtn span{opacity:0;transition:opacity .2s}
+#homebtn:hover,#homebtn:focus-visible{max-width:230px;opacity:1}
+#homebtn:hover span,#homebtn:focus-visible span{opacity:1}
+@media (hover:none){#homebtn{max-width:40px}}
+@media (prefers-reduced-motion:reduce){#homebtn,#homebtn span{transition:none}}
+</style>
+
+</body></html>
